@@ -73,7 +73,7 @@ public class stick3d18 : MonoBehaviour, IInteractable
         if (lit)
         {
             ColorUtility.TryParseHtmlString(
-                "#0EECC0", out Color color
+                "#00fe04", out Color color
             );
 
             SetLight(color);
@@ -101,7 +101,7 @@ public class stick3d18 : MonoBehaviour, IInteractable
     private IEnumerator BlinkRoutine()
     {
         ColorUtility.TryParseHtmlString(
-            "#FF7B8A", out Color color
+            "#ff001e", out Color color
         );
 
         SetLight(color);
