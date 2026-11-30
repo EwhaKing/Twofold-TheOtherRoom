@@ -5,17 +5,18 @@ using System.Collections;
 [RequireComponent(typeof(Renderer))]
 public class stick3d18 : MonoBehaviour, IInteractable
 {
-    [Header("Stick Settings")]
-    private int stickIndex;
+    private int stageNumber;
+    private int stickNumber;
+
     private gamemanager3D18 manager;
 
-    public int StickIndex => stickIndex;
+    public int StageNumber => stageNumber;
+    public int StickNumber => stickNumber;
 
-    public void Setup(gamemanager3D18 puzzleManager, int index)
-    {
-        manager = puzzleManager;
-        stickIndex = index;
-    }
+    // Puzzle18 연동용 인덱스 (0~19)
+    public int StickIndex =>
+        (stageNumber - 1) * 4 + (stickNumber - 1);
+
     [Header("Light")]
     [SerializeField] private Light pointLight;
 
@@ -25,9 +26,18 @@ public class stick3d18 : MonoBehaviour, IInteractable
 
     private bool isLit = false;
 
+    public void Setup(
+        gamemanager3D18 puzzleManager,
+        int stage,
+        int stick)
+    {
+        manager = puzzleManager;
+        stageNumber = stage;
+        stickNumber = stick;
+    }
+
     private void Awake()
     {
-        // 자기 자신의 Renderer 자동 연결
         lightRenderer = GetComponent<Renderer>();
 
         if (lightRenderer != null)
@@ -39,15 +49,14 @@ public class stick3d18 : MonoBehaviour, IInteractable
         TurnOff();
     }
 
-    // E키 상호작용
     public void Interact()
     {
-        if (manager == null) return;
+        if (manager == null)
+            return;
 
-        manager.TryPressStick(stickIndex);
+        manager.TryPressStick(this);
     }
 
-    // 정답 막대의 민트색 불빛 유지
     public void SetLit(bool lit)
     {
         if (isLit == lit)
@@ -75,11 +84,10 @@ public class stick3d18 : MonoBehaviour, IInteractable
         }
     }
 
-    // 오답 막대의 코랄핑크 점멸
     public void BlinkWrong()
     {
-        // 이미 정답인 막대는 점멸하지 않음
-        if (isLit) return;
+        if (isLit)
+            return;
 
         if (blinkCoroutine != null)
         {
@@ -106,7 +114,6 @@ public class stick3d18 : MonoBehaviour, IInteractable
             TurnOff();
     }
 
-    // 실제 발광 처리
     private void SetLight(Color color)
     {
         if (pointLight != null)
@@ -123,7 +130,6 @@ public class stick3d18 : MonoBehaviour, IInteractable
         }
     }
 
-    // 불빛 끄기
     public void TurnOff()
     {
         if (blinkCoroutine != null)

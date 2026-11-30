@@ -1,48 +1,72 @@
-
 using UnityEngine;
 using TMPro;
 
 public class gamemanager3D18 : MonoBehaviour
 {
+    [System.Serializable]
+    public class StickStage
+    {
+        public stick3d18 stick1;
+        public stick3d18 stick2;
+        public stick3d18 stick3;
+        public stick3d18 stick4;
+
+        public stick3d18[] GetSticks()
+        {
+            return new stick3d18[]
+            {
+                stick1, stick2, stick3, stick4
+            };
+        }
+    }
+
     [Header("Sticks")]
-    [SerializeField] private stick3d18[] sticks;
+    [SerializeField] private StickStage stage1;
+    [SerializeField] private StickStage stage2;
+    [SerializeField] private StickStage stage3;
+    [SerializeField] private StickStage stage4;
+    [SerializeField] private StickStage stage5;
 
     [Header("Board")]
     [SerializeField] private TMP_Text boardText;
+
+    private stick3d18[] sticks;
 
     private Puzzle18 puzzle;
     private bool reportedSolved = false;
 
     private void Awake()
     {
-        if (sticks == null || sticks.Length != 20)
+        StickStage[] stages =
         {
-            Debug.LogError("[3D-18] 막대 20개를 연결해 주세요!");
-            return;
-        }
+            stage1, stage2, stage3, stage4, stage5
+        };
 
-        for (int i = 0; i < sticks.Length; i++)
+        sticks = new stick3d18[20];
+
+        for (int i = 0; i < stages.Length; i++)
         {
-            if (sticks[i] == null)
+            stick3d18[] stageSticks = stages[i].GetSticks();
+
+            for (int j = 0; j < stageSticks.Length; j++)
             {
-                Debug.LogWarning($"[3D-18] Element {i}가 비어 있습니다!");
-                continue;
-            }
+                stick3d18 stick = stageSticks[j];
 
-            sticks[i].Setup(this, i);
+                if (stick == null) continue;
+
+                stick.Setup(this, i + 1, j + 1);
+                sticks[stick.StickIndex] = stick;
+            }
         }
     }
-    
 
     private void Update()
     {
-        // 2D가 Spawn한 공유 퍼즐 찾기
         if (puzzle == null)
         {
             puzzle = CoopPuzzle.Find<Puzzle18>(Puzzle18.Key);
 
-            if (puzzle == null)
-                return;
+            if (puzzle == null) return;
         }
 
         UpdateBoard();
@@ -50,49 +74,35 @@ public class gamemanager3D18 : MonoBehaviour
         CheckSolved();
     }
 
-    // 막대에서 E키를 눌렀을 때 호출
-    public void TryPressStick(int index)
+    // 막대 상호작용
+    public void TryPressStick(stick3d18 stick)
     {
-        if (puzzle == null || puzzle.Solved)
+        if (puzzle == null || puzzle.Solved || stick == null)
             return;
 
-        // 유효한 막대 번호인지 확인
+        int index = stick.StickIndex;
+
         if (index < 0 || index >= puzzle.BarCount)
             return;
 
-        // 3D 차례인지 확인
         if (puzzle.ActorSide != PuzzleDimension.ThreeD)
             return;
 
-        // 현재 단계 막대인지 확인
         if (!puzzle.IsCurrentStageBar(index))
             return;
 
-        // 정답 판정은 공유 Puzzle18이 담당
         if (puzzle.IsAnswer(index))
         {
-            puzzle.PressBar(index);
-
             Debug.Log($"[3D-18] 정답! Stick {index}");
         }
         else
         {
+            stick.BlinkWrong();
             Debug.Log($"[3D-18] 오답! Stick {index}");
-
-            // 실제 StickIndex로 막대 찾기
-            if (sticks == null) return;
-
-            foreach (var stick in sticks)
-            {
-                if (stick == null) continue;
-
-                if (stick.StickIndex == index)
-                {
-                    stick.BlinkWrong();
-                    break;
-                }
-            }
         }
+
+        // 정답: 다음 단계 / 오답: 첫 번째 단계
+        puzzle.PressBar(index);
     }
 
     // 전광판 갱신
@@ -104,7 +114,7 @@ public class gamemanager3D18 : MonoBehaviour
             puzzle.BoardTextFor(PuzzleDimension.ThreeD);
     }
 
-    // 공유 퍼즐의 불빛 상태 반영
+    // 막대 불빛 갱신
     private void UpdateSticks()
     {
         if (sticks == null) return;
@@ -113,18 +123,15 @@ public class gamemanager3D18 : MonoBehaviour
         {
             if (stick == null) continue;
 
-            stick.SetLit(
-                puzzle.IsBarLit(stick.StickIndex)
-            );
+            stick.SetLit(puzzle.IsBarLit(stick.StickIndex));
         }
     }
 
-    // 퍼즐 완료 처리
+    // 퍼즐 완료 확인
     private void CheckSolved()
     {
         if (!puzzle.Solved)
         {
-            // 디버그 초기화 후 다시 완료 가능하도록
             reportedSolved = false;
             return;
         }
