@@ -31,6 +31,22 @@ public class NetPuzzleGameManager : MonoBehaviour
     //     }
     // }
 
+    private const float ResetDelay = 0.3f;
+    private const float BreakDelay = 0.5f;
+
+    // 대기 중 코루틴
+    private bool isChecking;
+    private bool isResetting;
+    private bool isBreaking;
+
+    private void OnEnable()
+    {
+        // 닫힘으로 끊긴 판정, 리셋, 연출 재개
+        if (isChecking) StartCoroutine(DelayedCheck());
+        if (isResetting) StartCoroutine(ResetPuzzleWithDelay());
+        if (isBreaking) StartCoroutine(PlayBreakEffectAfterDelay());
+    }
+
     public void CheckPuzzleComplete()
     {
         StartCoroutine(DelayedCheck());
@@ -38,9 +54,16 @@ public class NetPuzzleGameManager : MonoBehaviour
 
     private IEnumerator DelayedCheck()
     {
-        yield return null; 
+        isChecking = true;
+        yield return null;
+        isChecking = false;
 
-        if (puzzleSlots == null || puzzleSlots.Length == 0) yield break;
+        CheckSlots();
+    }
+
+    private void CheckSlots()
+    {
+        if (puzzleSlots == null || puzzleSlots.Length == 0) return;
 
         int filledCount = 0;
         bool hasWrongItem = false;
@@ -73,14 +96,16 @@ public class NetPuzzleGameManager : MonoBehaviour
                 if (SoundManager.Instance != null)
                     SoundManager.Instance.PlaySFX(SFXType.WrongBtn);
 
-                StartCoroutine(ResetPuzzleWithDelay(0.3f));
+                StartCoroutine(ResetPuzzleWithDelay());
             }
         }
     }
 
-    private IEnumerator ResetPuzzleWithDelay(float delay)
+    private IEnumerator ResetPuzzleWithDelay()
     {
-        yield return new WaitForSeconds(delay);
+        isResetting = true;
+        yield return new WaitForSeconds(ResetDelay);
+        isResetting = false;
 
         foreach (NetPuzzleSlot slot in puzzleSlots)
         {
@@ -130,7 +155,9 @@ public class NetPuzzleGameManager : MonoBehaviour
 
     private IEnumerator PlayBreakEffectAfterDelay()
     {
-        yield return new WaitForSeconds(0.5f);
+        isBreaking = true;
+        yield return new WaitForSeconds(BreakDelay);
+        isBreaking = false;
 
         if (breakEffect != null)
         {
