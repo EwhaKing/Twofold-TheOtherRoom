@@ -1,3 +1,4 @@
+
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,12 +23,18 @@ public class RadioFrequencyPuzzle :
     [SerializeField] private float minimumFrequency = 0f;
     [SerializeField] private float maximumFrequency = 180f;
 
-    // 주파수 표시 단위
     [SerializeField] private float frequencyStep = 0.1f;
 
-    // 다이얼 감도
-    // 값이 작을수록 천천히 변함
-    [SerializeField] private float frequencyPerDegree = 0.03f;
+    [Header("다이얼 회전 설정")]
+
+    // 주파수가 변경되는 각도 구간
+    [SerializeField] private float angleStep = 45f;
+
+    // 각도 구간마다 변경되는 주파수
+    [SerializeField] private float frequencyChangePerStep = 0.1f;
+
+    // 너무 작은 마우스 움직임은 무시
+    [SerializeField] private float minimumDragAngle = 2f;
 
     [Header("정답 주파수")]
     [SerializeField]
@@ -47,14 +54,18 @@ public class RadioFrequencyPuzzle :
     private float previousMouseAngle;
     private float visualDialAngle;
 
+    // 드래그 중 누적된 회전 각도
+    private float accumulatedAngle;
+
+    // 드래그 시작 시점의 주파수
+    private float startFrequency;
+
     private int currentTargetIndex;
     private bool isDragging;
     private bool isPuzzleComplete;
 
     private void Start()
     {
-        // Dial Rect가 연결되지 않았을 경우
-        // 이 스크립트가 붙은 오브젝트를 자동 사용
         if (dialRect == null)
         {
             dialRect = transform as RectTransform;
@@ -76,7 +87,12 @@ public class RadioFrequencyPuzzle :
         }
 
         isDragging = true;
+
+        // 처음 잡은 위치를 기준으로 회전량 계산
         previousMouseAngle = GetMouseAngle(eventData);
+
+        accumulatedAngle = 0f;
+        startFrequency = currentFrequency;
     }
 
     public void OnDrag(PointerEventData eventData)
@@ -88,7 +104,6 @@ public class RadioFrequencyPuzzle :
 
         float currentMouseAngle = GetMouseAngle(eventData);
 
-        // 359도에서 0도로 넘어가도 정상적으로 각도 차이를 계산
         float angleDifference = Mathf.DeltaAngle(
             previousMouseAngle,
             currentMouseAngle
@@ -96,7 +111,23 @@ public class RadioFrequencyPuzzle :
 
         previousMouseAngle = currentMouseAngle;
 
-        RotateDial(angleDifference);
+        // 시계 방향을 양수로 누적
+        accumulatedAngle -= angleDifference;
+
+        // 다이얼 이미지를 마우스 방향으로 회전
+        visualDialAngle += angleDifference;
+
+        if (dialRect != null)
+        {
+            dialRect.localEulerAngles = new Vector3(
+                0f,
+                0f,
+                visualDialAngle
+            );
+        }
+
+        // 회전 각도에 따른 주파수 미리보기
+        UpdateFrequencyByAngle();
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -108,34 +139,79 @@ public class RadioFrequencyPuzzle :
 
         isDragging = false;
 
-        // 마우스를 놓았을 때만 정답 판정
-        CheckCorrectFrequency();
+        // 마우스를 놓으면 주파수 확정
+        UpdateFrequencyByAngle();
+
+        // 실제로 다이얼을 돌렸을 때만 정답 검사
+        if (Mathf.Abs(accumulatedAngle) >= minimumDragAngle)
+        {
+            CheckCorrectFrequency();
+        }
+
+        accumulatedAngle = 0f;
     }
 
     private float GetMouseAngle(PointerEventData eventData)
     {
         Camera eventCamera = eventData.pressEventCamera;
+        RectTransform referenceRect =
+            dialRect.parent as RectTransform;
+
+        if (referenceRect == null)
+        {
+            referenceRect = dialRect;
+        }
 
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            dialRect,
+            referenceRect,
             eventData.position,
             eventCamera,
             out Vector2 localMousePosition
         );
 
+        Vector3 centerWorld =
+            dialRect.TransformPoint(dialRect.rect.center);
+
+        Vector2 dialCenter =
+            referenceRect.InverseTransformPoint(centerWorld);
+
+        Vector2 direction =
+            localMousePosition - dialCenter;
+
         return Mathf.Atan2(
-            localMousePosition.y,
-            localMousePosition.x
+            direction.y,
+            direction.x
         ) * Mathf.Rad2Deg;
     }
 
-    private void RotateDial(float angleDifference)
+    private void UpdateFrequencyByAngle()
     {
-        // 시계 방향 회전 시 주파수 증가
-        float frequencyChange =
-            -angleDifference * frequencyPerDegree;
+        float absoluteAngle = Mathf.Abs(accumulatedAngle);
 
-        currentFrequency += frequencyChange;
+        // 클릭하거나 아주 조금 움직였을 때는 변경 X
+        if (absoluteAngle < minimumDragAngle)
+        {
+            currentFrequency = startFrequency;
+
+            UpdateFrequencyText();
+            return;
+        }
+
+        // 0~45도: 1단계
+        // 45~90도: 2단계
+        // 90~135도: 3단계
+        int steps = Mathf.CeilToInt(
+            absoluteAngle / Mathf.Max(angleStep, 0.01f)
+        );
+
+        // 시계 방향: 증가, 반시계 방향: 감소
+        float direction = Mathf.Sign(accumulatedAngle);
+
+        float frequencyChange =
+            steps * frequencyChangePerStep * direction;
+
+        currentFrequency =
+            startFrequency + frequencyChange;
 
         currentFrequency = Mathf.Clamp(
             currentFrequency,
@@ -143,7 +219,6 @@ public class RadioFrequencyPuzzle :
             maximumFrequency
         );
 
-        // 0.1MHz 단위로 맞춤
         currentFrequency = Mathf.Round(
             currentFrequency / frequencyStep
         ) * frequencyStep;
@@ -152,22 +227,7 @@ public class RadioFrequencyPuzzle :
             currentFrequency
         );
 
-        // 다이얼 이미지 회전
-        visualDialAngle -= angleDifference;
-
-        if (dialRect != null)
-        {
-            dialRect.localEulerAngles = new Vector3(
-                0f,
-                0f,
-                visualDialAngle
-            );
-        }
-
         UpdateFrequencyText();
-
-        // 여기서는 정답 판정을 하지 않음
-        // 마우스를 놓았을 때만 검사함
     }
 
     private void CheckCorrectFrequency()
@@ -225,7 +285,6 @@ public class RadioFrequencyPuzzle :
 
     private void PlayAlphabetSound(int soundIndex)
     {
-        // 음성 파일이 아직 없어도 오류가 발생하지 않음
         if (audioSource == null)
         {
             return;
@@ -274,7 +333,7 @@ public class RadioFrequencyPuzzle :
         }
 
         Debug.Log(
-            "모든 주파수를 순서대로 맞췄습니다!"
+            "clear"
         );
     }
 
@@ -287,11 +346,12 @@ public class RadioFrequencyPuzzle :
         isPuzzleComplete = false;
 
         visualDialAngle = 0f;
+        accumulatedAngle = 0f;
+        startFrequency = minimumFrequency;
 
         if (dialRect != null)
         {
-            dialRect.localEulerAngles =
-                Vector3.zero;
+            dialRect.localEulerAngles = Vector3.zero;
         }
 
         if (audioSource != null)
