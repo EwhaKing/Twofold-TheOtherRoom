@@ -9,13 +9,14 @@ public class Puzzle18View2D : MonoBehaviour
     [SerializeField] private GameObject mirrorPiece;
 
     [SerializeField] private Color idleColor = new Color32(125, 125, 125, 255);
-    [SerializeField] private Color currentColor = new Color32(190, 190, 190, 255);
+    [SerializeField] private Color currentColor = Color.white;
     [SerializeField] private Color litColor = new Color32(153, 198, 77, 255);
     [SerializeField] private Color wrongColor = new Color32(200, 80, 80, 255);
 
+    private readonly CoopPuzzleLink<Puzzle18> puzzle = new();
+
     private Button[] buttons;
     private Image[] fills;
-    private Puzzle18 puzzle;
     private int wrongBar = -1;
     private float wrongUntil;
 
@@ -31,16 +32,19 @@ public class Puzzle18View2D : MonoBehaviour
         buttons = new Button[bars.childCount];
         fills = new Image[bars.childCount];
 
-        for (int i = 0; i < bars.childCount; i++)
+        for (int i = 0; i < buttons.Length; i++)
         {
             Transform bar = bars.GetChild(i);
             Transform fill = bar.Find("Fill");
+
             buttons[i] = bar.GetComponent<Button>();
             fills[i] = fill != null ? fill.GetComponent<Image>() : null;
 
             if (bar.name != $"Bar_{i:00}" || buttons[i] == null || fills[i] == null)
             {
-                Debug.LogError($"2D-18: Bar_{i:00}의 순서, Button, Fill을 확인해 주세요.", this);
+                Debug.LogError(
+                    $"2D-18: Bar_{i:00}의 순서, Button, Fill을 확인해 주세요.",
+                    this);
                 enabled = false;
                 return;
             }
@@ -50,50 +54,55 @@ public class Puzzle18View2D : MonoBehaviour
         {
             int index = i;
             buttons[i].interactable = false;
+            fills[i].color = idleColor;
             buttons[i].onClick.AddListener(() => OnBarClicked(index));
         }
 
         boardText.text = "";
+
         if (mirrorPiece != null)
             mirrorPiece.SetActive(false);
     }
 
     private void Update()
     {
-        if (puzzle == null)
+        if (!puzzle.TryGet(out var p))
         {
-            puzzle = CoopPuzzle.Find<Puzzle18>(Puzzle18.Key);
-            if (puzzle == null)
-                return;
+            foreach (Button button in buttons)
+                button.interactable = false;
 
-            if (buttons.Length != puzzle.BarCount)
-            {
-                Debug.LogError(
-                    $"2D-18: 화면에 막대 {buttons.Length}개, 공유 퍼즐에 {puzzle.BarCount}개가 있어요.",
-                    this);
-                enabled = false;
-                return;
-            }
+            return;
         }
 
-        bool solved = puzzle.Solved;
-        bool myTurn = !solved && puzzle.ActorSide == PuzzleDimension.TwoD;
+        if (buttons.Length != p.BarCount)
+        {
+            Debug.LogError(
+                $"2D-18: 화면에 막대 {buttons.Length}개, 공유 퍼즐에 {p.BarCount}개가 있어요.",
+                this);
+            enabled = false;
+            return;
+        }
+
+        bool solved = p.Solved;
+        bool myTurn = !solved && p.ActorSide == PuzzleDimension.TwoD;
 
         boardText.text = solved && mirrorPiece != null
             ? ""
-            : puzzle.BoardTextFor(PuzzleDimension.TwoD);
+            : p.BoardTextFor(PuzzleDimension.TwoD);
 
         for (int i = 0; i < buttons.Length; i++)
         {
-            bool current = puzzle.IsCurrentStageBar(i);
-            buttons[i].interactable = myTurn && current;
+            bool canClick = myTurn && p.IsCurrentStageBar(i);
+            bool flashingWrong = i == wrongBar && Time.unscaledTime < wrongUntil;
 
-            if (puzzle.IsBarLit(i))
-                fills[i].color = litColor;
-            else if (myTurn && current && i == wrongBar && Time.unscaledTime < wrongUntil)
+            buttons[i].interactable = canClick;
+
+            if (flashingWrong)
                 fills[i].color = wrongColor;
+            else if (p.IsBarLit(i))
+                fills[i].color = litColor;
             else
-                fills[i].color = current ? currentColor : idleColor;
+                fills[i].color = canClick ? currentColor : idleColor;
         }
 
         if (mirrorPiece != null && mirrorPiece.activeSelf != solved)
@@ -106,19 +115,25 @@ public class Puzzle18View2D : MonoBehaviour
 
     private void OnBarClicked(int index)
     {
-        if (puzzle == null || puzzle.Solved ||
-            puzzle.ActorSide != PuzzleDimension.TwoD ||
-            !puzzle.IsCurrentStageBar(index))
-            return;
-
-        if (!puzzle.IsAnswer(index))
+        if (!isActiveAndEnabled ||
+            !puzzle.TryGet(out var p) ||
+            p.Solved ||
+            p.ActorSide != PuzzleDimension.TwoD ||
+            !p.IsCurrentStageBar(index))
         {
-            wrongBar = index;
-            wrongUntil = Time.unscaledTime + 0.2f;
             return;
         }
 
-        wrongBar = -1;
-        puzzle.PressBar(index);
+        if (p.IsAnswer(index))
+        {
+            wrongBar = -1;
+        }
+        else
+        {
+            wrongBar = index;
+            wrongUntil = Time.unscaledTime + 0.2f;
+        }
+
+        p.PressBar(index);
     }
 }
