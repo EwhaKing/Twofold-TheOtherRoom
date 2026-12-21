@@ -1,4 +1,3 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 
@@ -42,11 +41,17 @@ public class NumberAlphabetPuzzle : MonoBehaviour
     private bool isLocked;
     private bool isSolved;
 
-    private Coroutine lockRoutine;
+    // 잠금 해제 시각 (unscaledTime 기준)
+    private float lockEndTime;
 
     private void Start()
     {
         ResetPuzzle();
+    }
+
+    private void Update()
+    {
+        if (isLocked) RefreshLock();
     }
 
     public void SelectNumber(int number)
@@ -96,36 +101,40 @@ public class NumberAlphabetPuzzle : MonoBehaviour
         SetResult("틀렸습니다.");
 
         if (wrongCount >= maxWrongAnswers)
-        {
-            if (lockRoutine != null)
-                StopCoroutine(lockRoutine);
-
-            lockRoutine = StartCoroutine(LockCoroutine());
-        }
+            Lock();
     }
 
-    private IEnumerator LockCoroutine()
+    private void Lock()
     {
         isLocked = true;
+        lockEndTime = Time.unscaledTime + lockTime;
         SetInput(false);
 
         if (lockPanel != null)
             lockPanel.SetActive(true);
 
-        float time = lockTime;
+        RefreshLock();
+    }
 
-        while (time > 0)
+    private void RefreshLock()
+    {
+        float remaining = lockEndTime - Time.unscaledTime;
+
+        if (remaining <= 0f)
         {
-            if (lockTimerText != null)
-            {
-                lockTimerText.text =
-                    $"3번 연속 틀렸습니다.\n{Mathf.CeilToInt(time)}초 후 다시 시도";
-            }
-
-            time -= Time.unscaledDeltaTime;
-            yield return null;
+            Unlock();
+            return;
         }
 
+        if (lockTimerText != null)
+        {
+            lockTimerText.text =
+                $"3번 연속 틀렸습니다.\n{Mathf.CeilToInt(remaining)}초 후 다시 시도";
+        }
+    }
+
+    private void Unlock()
+    {
         isLocked = false;
         wrongCount = 0;
 
@@ -136,8 +145,6 @@ public class NumberAlphabetPuzzle : MonoBehaviour
 
         UpdateWrongCount();
         SetResult("다시 시도할 수 있습니다.");
-
-        lockRoutine = null;
     }
 
     private void ShowNumberQuestion()
@@ -224,12 +231,6 @@ public class NumberAlphabetPuzzle : MonoBehaviour
     [ContextMenu("Reset Puzzle")]
     public void ResetPuzzle()
     {
-        if (lockRoutine != null)
-        {
-            StopCoroutine(lockRoutine);
-            lockRoutine = null;
-        }
-
         isSolved = false;
         isLocked = false;
         wrongCount = 0;

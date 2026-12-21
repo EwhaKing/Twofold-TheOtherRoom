@@ -69,6 +69,16 @@ public class MapDotController : MonoBehaviour
         RefreshButtons();
     }
 
+    private void OnDisable()
+    {
+        // 뒤로가기로 끊긴 이동의 즉시 마무리
+        if (!isMoving) return;
+
+        StopAllCoroutines();
+        MoveImmediately(currentIndex);
+        isMoving = false;
+    }
+
     private void Update()
     {
         if (cleared) return;

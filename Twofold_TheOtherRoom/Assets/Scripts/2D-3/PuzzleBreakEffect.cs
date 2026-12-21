@@ -23,6 +23,14 @@ public class PuzzleBreakEffect : MonoBehaviour
 
     private bool isBroken = false;
     private bool isMirrorCollected = false;
+    private bool isPlaying = false;
+
+    private void OnEnable()
+    {
+        // 뒤로가기로 끊긴 연출 재개
+        if (isPlaying)
+            StartCoroutine(PlayBreakAnimation());
+    }
 
     // 퍼즐 성공 시 자동 호출
     public void PrepareEffect()
@@ -35,12 +43,6 @@ public class PuzzleBreakEffect : MonoBehaviour
             SoundManager.Instance.PlaySFX(SFXType.FloorHole);
         }
 
-        for (int i = 0; i < breakFrames.Length; i++)
-        {
-            if (breakFrames[i] != null)
-                breakFrames[i].SetActive(i == 1);
-        }
-
         if (mirrorObject != null)
             mirrorObject.SetActive(false);
 
@@ -51,15 +53,17 @@ public class PuzzleBreakEffect : MonoBehaviour
     {
         //yield return new WaitForSeconds(0.4f); // 퍼즐 완성 후 연출 대기 시간
 
+        isPlaying = true;
 
         // 단계별 깨지는 연출
-        for (int i = 0; i < breakFrames.Length - 1; i++)
+        for (int i = 1; i < breakFrames.Length; i++)
         {
-            if (breakFrames[i] != null) breakFrames[i].SetActive(false);
-            if (breakFrames[i + 1] != null) breakFrames[i + 1].SetActive(true);
-            
+            ShowFrame(i);
+
             yield return new WaitForSeconds(0.2f); // 깨지는 프레임 속도
         }
+
+        isPlaying = false;
 
         // 완전히 뚫린 후 거울 등장
         if (!isMirrorCollected && mirrorObject != null)
@@ -69,6 +73,15 @@ public class PuzzleBreakEffect : MonoBehaviour
 
         // // ★ 방 화면(배치용 화면) 상태 변경 ★
         // ApplyRoomBreakState();
+    }
+
+    private void ShowFrame(int index)
+    {
+        for (int i = 0; i < breakFrames.Length; i++)
+        {
+            if (breakFrames[i] != null)
+                breakFrames[i].SetActive(i == index);
+        }
     }
 
     // // 방 화면을 깨진 바닥 상태로 전환하는 함수

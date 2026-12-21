@@ -23,8 +23,23 @@ public class PadlockController : MonoBehaviour
 
     private List<int> currentInputs = new List<int>();
     private bool isUnlocked = false;
+    private bool isReported = false;
 
     public bool IsUnlocked => isUnlocked;
+
+    private void OnDisable()
+    {
+        // 뒤로가기로 끊긴 판정, 보고 즉시 마무리
+        StopAllCoroutines();
+
+        if (!isUnlocked && currentInputs.Count == 3)
+        {
+            if (IsCorrect()) Unlock();
+            else ResetInputs();
+        }
+
+        if (isUnlocked) ReportSolved();
+    }
 
     // 자판 버튼 클릭시 (1 ~ 8 전달)
     public void OnKeypadClicked(int digit)
@@ -80,16 +95,11 @@ public class PadlockController : MonoBehaviour
 
     private IEnumerator UnlockSequence()
     {
-        isUnlocked = true;
+        Unlock();
+
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySFX(SFXType.LockOpen);
-        }
-
-        // 1. 자물쇠 고리 열림 연출 (자동으로 줌아웃 안 됨!)
-        if (zoomShackleImage != null && zoomOpenShackleSprite != null)
-        {
-            zoomShackleImage.sprite = zoomOpenShackleSprite;
         }
 
         yield return new WaitForSeconds(0.3f);
@@ -97,6 +107,25 @@ public class PadlockController : MonoBehaviour
         // 메인 화면 닫힌 상자 -> 열린 상자로 상태 전환
         // if (closedBoxUI != null) closedBoxUI.SetActive(false);
         // if (openBoxUI != null) openBoxUI.SetActive(true);
+
+        ReportSolved();
+    }
+
+    private void Unlock()
+    {
+        isUnlocked = true;
+
+        // 자물쇠 스프라이트 열림으로 교체
+        if (zoomShackleImage != null && zoomOpenShackleSprite != null)
+        {
+            zoomShackleImage.sprite = zoomOpenShackleSprite;
+        }
+    }
+
+    private void ReportSolved()
+    {
+        if (isReported) return;
+        isReported = true;
 
         if (PuzzleManager.Instance != null)
         {

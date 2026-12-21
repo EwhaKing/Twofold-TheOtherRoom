@@ -12,7 +12,7 @@ public class DebugSoloSession : MonoBehaviour
     [SerializeField] private string sessionName;
 
     [Tooltip("단독 테스트에서 띄울 coop 프리팹. 세션이 준비된 뒤 여기서 스폰함")]
-    [SerializeField] private NetworkPrefabRef[] spawnPrefabs;
+    [SerializeField] private NetworkObject[] spawnPrefabs;
 
     private void Awake()
     {
@@ -61,9 +61,9 @@ public class DebugSoloSession : MonoBehaviour
     {
         if (spawnPrefabs == null) return;
 
-        foreach (NetworkPrefabRef prefab in spawnPrefabs)
+        foreach (NetworkObject prefab in spawnPrefabs)
         {
-            if (!prefab.IsValid) continue;
+            if (prefab == null) continue;
 
             runner.Spawn(prefab);
         }

@@ -58,14 +58,14 @@ public class Tube2D10 : MonoBehaviour, IPointerClickHandler
                 if(gameManager.CanMove())
                 {
                     gameManager.isSelected=false;
-                    StartCoroutine(gameManager.GoMove());
+                    gameManager.GoMove();
                 }
                 else
                 {
                     gameManager.beforeball=gameManager.currentTube.GetTopBall();
                     gameManager.nextTube=gameManager.currentTube;
                     gameManager.isSelected=false;
-                    StartCoroutine(gameManager.GoMove());
+                    gameManager.GoMove();
                 }
             }
             else //첫번째 튜브 선택
@@ -74,7 +74,7 @@ public class Tube2D10 : MonoBehaviour, IPointerClickHandler
                 gameManager.currentball=this.GetTopBall();
                 if(gameManager.currentball!=null){
                     gameManager.isSelected=true;
-                    StartCoroutine(gameManager.GoUp()); 
+                    gameManager.GoUp(); 
                 }
                 else{
                     gameManager.currentTube=null;

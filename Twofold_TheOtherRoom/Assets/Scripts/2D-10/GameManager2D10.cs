@@ -24,12 +24,27 @@ public class GameManager2D10 : MonoBehaviour
     [SerializeField] private GameObject resetButton;
     private bool isSolved = false;
 
-    private Vector2 targetPos;
+    // 진행 중 공 이동
+    private enum BallMotion { None, Lift, Drop }
+
+    private BallMotion motion;
+    private Vector2 motionEnd;
 
     void Start()
     {
         isSelected = false;
         isAnimating = false;
+    }
+
+    private void OnEnable()
+    {
+        // 닫힘으로 끊긴 공 이동의 마무리
+        if (motion == BallMotion.None) return;
+
+        currentball.GetComponent<RectTransform>().anchoredPosition = motionEnd;
+
+        if (motion == BallMotion.Lift) FinishLift();
+        else FinishDrop();
     }
 
     public void CheckAnswer()
@@ -57,43 +72,75 @@ public class GameManager2D10 : MonoBehaviour
         }
     }
 
-    public IEnumerator GoUp()
+    public void GoUp()
     {
-        isAnimating = true;
-        targetPos = currentTube.GetPositionForBall(currentball);
-        targetPos.y += liftHeight;
-
-        yield return StartCoroutine(MoveBall(currentball, targetPos));
-
-        currentTube.Pop();
-        isAnimating = false;
+        StartCoroutine(GoUpRoutine());
     }
 
-    public IEnumerator GoMove()
+    public void GoMove()
     {
-        isAnimating = true;
+        StartCoroutine(GoMoveRoutine());
+    }
 
-        targetPos = nextTube.GetPositionForBall(currentball);
-        targetPos.y += liftHeight;
-        yield return StartCoroutine(MoveBall(currentball, targetPos));
+    private IEnumerator GoUpRoutine()
+    {
+        BeginMotion(BallMotion.Lift, LiftPosition(currentTube));
 
-        targetPos = nextTube.GetNextBallPosition(currentball);
-        yield return StartCoroutine(MoveBall(currentball, targetPos));
+        yield return StartCoroutine(MoveBall(currentball, motionEnd));
+
+        FinishLift();
+    }
+
+    private IEnumerator GoMoveRoutine()
+    {
+        BeginMotion(BallMotion.Drop, nextTube.GetNextBallPosition(currentball));
+
+        yield return StartCoroutine(MoveBall(currentball, LiftPosition(nextTube)));
+        yield return StartCoroutine(MoveBall(currentball, motionEnd));
 
         if (SoundManager.Instance != null)
         {
             SoundManager.Instance.PlaySFX(SFXType.GlassBallDrop);
         }
 
+        FinishDrop();
+    }
+
+    private void BeginMotion(BallMotion next, Vector2 end)
+    {
+        isAnimating = true;
+        motion = next;
+        motionEnd = end;
+    }
+
+    private void FinishLift()
+    {
+        currentTube.Pop();
+
+        motion = BallMotion.None;
+        isAnimating = false;
+    }
+
+    private void FinishDrop()
+    {
         nextTube.Push(currentball);
         currentTube = null;
         nextTube.Answer(nextTube.GetColor());
         nextTube = null;
         currentball = null;
         beforeball = null;
+
+        motion = BallMotion.None;
         isAnimating = false;
 
         CheckAnswer();
+    }
+
+    private Vector2 LiftPosition(Tube2D10 tube)
+    {
+        Vector2 position = tube.GetPositionForBall(currentball);
+        position.y += liftHeight;
+        return position;
     }
 
     private IEnumerator MoveBall(Ball2D10 ball, Vector2 targetPos)
