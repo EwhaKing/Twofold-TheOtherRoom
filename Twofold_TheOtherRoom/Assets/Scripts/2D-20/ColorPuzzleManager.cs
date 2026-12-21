@@ -80,6 +80,10 @@ public class ColorPuzzleManager : MonoBehaviour
             solved = true;
             emptyCanvas.SetActive(true);
             canvasBook.SetActive(false);
+
+            if (PuzzleManager.Instance != null)
+                PuzzleManager.Instance.ReportSolved("2D-20", PuzzleDimension.TwoD);
+
             Debug.Log("finished");
         }
     }
