@@ -87,6 +87,12 @@ public class Tube2D10 : MonoBehaviour, IPointerClickHandler
         return tubeColor;
     }
 
+    // 맨 윗칸까지 찼는지. 칸 수는 인스펙터의 ball 배열 크기
+    public bool IsFull()
+    {
+        return ball[ball.Length - 1] != null;
+    }
+
     public Ball2D10 GetTopBall()
     {
         for (int i = ball.Length - 1; i >= 0; i--)
@@ -165,11 +171,11 @@ public class Tube2D10 : MonoBehaviour, IPointerClickHandler
     }
     public void Answer(TubeColor tubeColor)
     {
-        if (ball[3] != null)
+        if (IsFull())
         {
             Ball2D10.BallColor color = (Ball2D10.BallColor)tubeColor;
 
-            if (ball.All(ball => ball.GetColor() == color))
+            if (ball.All(b => b != null && b.GetColor() == color))
             {
                 if (lightImage != null)
                 {
