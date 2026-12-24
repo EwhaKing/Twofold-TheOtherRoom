@@ -7,6 +7,9 @@ public class reset3D14 : MonoBehaviour
     [Header("Inspection Camera")]
     [SerializeField] private Camera inspectionCamera;
 
+    // 리셋 허용 InspectionCameraRig 카메라 인덱스
+    [SerializeField] private int resetCameraIndex = 0;
+
     [Header("Figures")]
     [SerializeField] private figure3D14[] figures;
 
@@ -31,10 +34,12 @@ public class reset3D14 : MonoBehaviour
 
     private bool IsInspectionView()
     {
-        if (InspectionCameraRig.Instance == null)
+        InspectionCameraRig rig = InspectionCameraRig.Instance;
+
+        if (rig == null || !rig.IsViewing || rig.IsMoving)
             return false;
 
-        return InspectionCameraRig.Instance.IsViewing;
+        return rig.currentCameraIndex == resetCameraIndex;
     }
 
     private void TryReset()
@@ -49,9 +54,7 @@ public class reset3D14 : MonoBehaviour
             Input.mousePosition
         );
 
-        if (!Physics.Raycast(
-                ray,
-                out RaycastHit hit))
+        if (!RaycastIgnoringBoard(ray, out RaycastHit hit))
         {
             return;
         }
@@ -63,6 +66,24 @@ public class reset3D14 : MonoBehaviour
         }
 
         ResetPuzzle();
+    }
+
+    // 보드 상호작용 콜라이더 제외 가장 가까운 충돌
+    private bool RaycastIgnoringBoard(Ray ray, out RaycastHit nearest)
+    {
+        nearest = default;
+        bool found = false;
+
+        foreach (RaycastHit hit in Physics.RaycastAll(ray))
+        {
+            if (board != null && hit.collider.gameObject == board.gameObject) continue;
+            if (found && hit.distance >= nearest.distance) continue;
+
+            nearest = hit;
+            found = true;
+        }
+
+        return found;
     }
 
     public void ResetPuzzle()
