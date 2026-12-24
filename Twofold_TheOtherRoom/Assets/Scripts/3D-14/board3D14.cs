@@ -17,8 +17,12 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
     [SerializeField] private Transform shelf;
     [SerializeField] private float shelfMoveDistance = 1f;
     [SerializeField] private float shelfMoveDuration = 1f;
+    // shelf와 같은 만큼 따라 움직이는 오브젝트
+    [SerializeField] private Transform[] shelfFollowers;
 
     private bool shelfMoved = false;
+    private Transform[] followerParents;
+    private RigidbodyInterpolation[] followerInterpolations;
 
     private bool _isSolved = false;
     public bool IsSolved => _isSolved;
@@ -35,10 +39,16 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
 
         if (InspectionCameraRig.Instance != null)
             InspectionCameraRig.Instance.ExitView();
+
+        // 해결 후 재진입 차단
+        if (_isSolved && TryGetComponent(out Collider interactCollider))
+            interactCollider.enabled = false;
     }
 
     public void Interact()
     {
+        if (_isSolved) return;
+
         if (InspectionCameraRig.Instance == null)
         {
             Debug.LogWarning(
@@ -81,6 +91,7 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
 
         Vector3 startPosition = shelf.localPosition;
         Vector3 targetPosition = startPosition + Vector3.forward * shelfMoveDistance;
+        AttachFollowers();
 
         float elapsed = 0f;
 
@@ -100,6 +111,53 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
         }
 
         shelf.localPosition = targetPosition;
+        DetachFollowers();
+    }
+
+    // shelf에 임시 부착, 부모 이동과 충돌하는 보간 해제
+    private void AttachFollowers()
+    {
+        if (shelfFollowers == null) return;
+
+        followerParents = new Transform[shelfFollowers.Length];
+        followerInterpolations = new RigidbodyInterpolation[shelfFollowers.Length];
+
+        for (int i = 0; i < shelfFollowers.Length; i++)
+        {
+            Transform follower = shelfFollowers[i];
+            if (follower == null) continue;
+
+            followerParents[i] = follower.parent;
+
+            if (follower.TryGetComponent(out Rigidbody body))
+            {
+                followerInterpolations[i] = body.interpolation;
+                body.interpolation = RigidbodyInterpolation.None;
+            }
+
+            follower.SetParent(shelf, true);
+        }
+    }
+
+    // 원래 부모로 복귀, 거울 스냅이 부모 기준 localPosition
+    private void DetachFollowers()
+    {
+        if (shelfFollowers == null) return;
+
+        for (int i = 0; i < shelfFollowers.Length; i++)
+        {
+            Transform follower = shelfFollowers[i];
+            if (follower == null) continue;
+
+            follower.SetParent(followerParents[i], true);
+
+            if (follower.TryGetComponent(out Rigidbody body))
+            {
+                body.position = follower.position;
+                body.rotation = follower.rotation;
+                body.interpolation = followerInterpolations[i];
+            }
+        }
     }
     public void CheckPuzzleSolved()
     {
