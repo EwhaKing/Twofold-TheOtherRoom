@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class InspectionCameraRig : MonoBehaviour
 {
-    public static InspectionCameraRig Instance { get; private set; }
-
     [Header("Camera Positions")]
     [SerializeField] private Camera[] cameraPoints;
 
@@ -43,17 +41,6 @@ public class InspectionCameraRig : MonoBehaviour
     private Quaternion startRotation;
     private Vector3 targetPosition;
     private Quaternion targetRotation;
-
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        Instance = this;
-    }
 
     private void Start()
     {
