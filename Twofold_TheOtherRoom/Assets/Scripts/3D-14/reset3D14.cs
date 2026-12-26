@@ -34,7 +34,7 @@ public class reset3D14 : MonoBehaviour
 
     private bool IsInspectionView()
     {
-        InspectionCameraRig rig = InspectionCameraRig.Instance;
+        InspectionCameraRig rig = board != null ? board.CameraRig : null;
 
         if (rig == null || !rig.IsViewing || rig.IsMoving)
             return false;
@@ -44,8 +44,7 @@ public class reset3D14 : MonoBehaviour
 
     private void TryReset()
     {
-        Camera inspectionCamera =
-            InspectionCameraRig.Instance.ViewCamera;
+        Camera inspectionCamera = board.CameraRig.ViewCamera;
 
         if (inspectionCamera == null)
             return;
