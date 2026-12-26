@@ -126,7 +126,8 @@ public class NoticeSubtitle : MonoBehaviour
         _current = message;
         _fading = false;
 
-        if (text != null) text.text = message;
+        // 알림·나레이션은 전부 여기를 거침. 인스펙터의 한국어 원문 또는 키를 현재 언어로
+        if (text != null) text.text = Localization.Translate(message);
         if (group != null) group.alpha = 1f;
         if (content != null && !content.activeSelf) content.SetActive(true);
     }
