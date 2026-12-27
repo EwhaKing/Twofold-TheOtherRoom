@@ -1,4 +1,4 @@
-key,ko,en,ja,note
+key,ko,en,ja,note,ko_time,en_time,ja_time
 # ===== 공통 버튼 =====,,,,
 ui.common.back,뒤로가기,Back,戻る,
 ui.common.leave,나가기,Leave,退出,
@@ -10,8 +10,8 @@ ui.common.reset,초기화,Reset,リセット,CommonCanvas 초기화 버튼
 ui.title.start,시작하기,Start,スタート,
 ui.title.quit,종료,Quit,終了,
 ui.menu.header,어떤 방식을 원하시나요?,How would you like to play?,プレイ方法を選んでください,
-ui.menu.makeRoom,방 만들기,Create Room,ルームを作成,
-ui.menu.findRoom,방 들어가기,Join Room,ルームに参加,
+ui.menu.makeRoom,방 만들기,Create,ルーム作成,
+ui.menu.findRoom,방 들어가기,Join,ルーム参加,
 ui.findRoom.header,Room ID를 입력하세요.,Enter the Room ID.,ルームIDを入力してください。,
 ui.findRoom.enterCode,코드를 입력하세요,Please enter a code,コードを入力してください,FindRoomView 상태 문구
 # ===== 마이크 안내 =====,,,,
@@ -49,16 +49,16 @@ ui.room.hostLeft,{0}님이 나갔습니다,{0} has left,{0}が退出しました
 ui.settings.title,설정,Settings,設定,
 ui.settings.graphic,그래픽,Graphics,グラフィック,
 ui.settings.resolution,해상도,Resolution,解像度,
-ui.settings.screenMode,창모드,Display Mode,画面モード,
+ui.settings.screenMode,창모드,Display,画面,
 ui.settings.windowed,창 모드,Windowed,ウィンドウ,드롭다운 항목. 공백 빼면 위 '창모드'와 같아서 원문 매칭은 위 줄이 먼저 — 순서 유지
 ui.settings.fullscreen,전체 화면,Fullscreen,フルスクリーン,드롭다운 항목
 ui.settings.sound,사운드,Sound,サウンド,
 ui.settings.master,전체,Master,マスター,
 ui.settings.sfx,효과음,SFX,効果音,
 ui.settings.control,조작,Controls,操作,
-ui.settings.cameraSensitivity,카메라 감도,Camera Sensitivity,カメラ感度,
+ui.settings.cameraSensitivity,카메라 감도,<nobr>Sensitivity</nobr>,<size=90%>カメラ感度</size>,
 ui.settings.language,언어,Language,言語,
-ui.settings.default,기본값 복원,Restore Defaults,初期設定に戻す,
+ui.settings.default,기본값 복원,Default,初期設定,
 # ===== 일시정지 / 종료 =====,,,,
 ui.pause.title,일시정지,Paused,一時停止,
 ui.pause.resume,이어하기,Resume,再開,
@@ -98,13 +98,13 @@ ui.control.knife,- 나이프 선택,- Select the Knife,- ナイフを選ぶ,3D-8
 # ===== 인트로 =====,,,,
 intro.skip,건너뛰기,Skip,スキップ,
 intro.waiting,상대 대기 중…,Waiting for partner…,相手を待っています…,
-intro.narration.01,Twofold에 오신 것을 환영합니다.,Welcome to Twofold.,Twofoldへようこそ。,0.20초
-intro.narration.02,"지금, 두 사람은 서로 다른 차원에 존재하고 있습니다.","Right now, the two of you exist in separate dimensions.",今、二人はそれぞれ異なる次元に存在しています。,3.45초
-intro.narration.03,각자의 세계에 흩어진 거울 조각을 모아 거울을 완성해야 합니다.,Each of you must gather the mirror fragments scattered throughout your dimension and restore your mirror.,それぞれの世界に散らばった鏡の欠片を集め、鏡を完成させなければなりません。,8.10초
-intro.narration.04,"하지만 조각을 찾을 단서는 언제나 다른 차원에 존재합니다.","However, the clues you need will always lie in the other dimension.",しかし、欠片を見つける手がかりは常にもう一方の次元にあります。,14.15초
-intro.narration.05,주어진 시간은 단 15분.,You have only 15 minutes.,与えられた時間は15分。,19.58초
-intro.narration.06,기억하십시오. 두 개의 거울을 완성하는 열쇠는 서로 다른 두 차원의 협력입니다.,Remember. The key to restoring both mirrors lies in cooperation across dimensions.,覚えておいてください。二つの鏡を完成させる鍵は、二人の協力です。,23.35초
-intro.narration.07,행운을 빕니다.,Good luck.,幸運を祈ります。,31.00초
+intro.narration.01,Twofold에 오신 것을 환영합니다.,Welcome to Twofold.,Twofoldへようこそ。,,0.20,0.20,0.20
+intro.narration.02,"지금, 두 사람은 서로 다른 차원에 존재하고 있습니다.","Right now, the two of you exist in separate dimensions.",今、二人はそれぞれ異なる次元に存在しています。,,3.45,3.45,3.45
+intro.narration.03,각자의 세계에 흩어진 거울 조각을 모아 거울을 완성해야 합니다.,Each of you must gather the mirror fragments scattered throughout your dimension and restore your mirror.,それぞれの世界に散らばった鏡の欠片を集め、鏡を完成させなければなりません。,,8.10,8.10,8.10
+intro.narration.04,"하지만 조각을 찾을 단서는 언제나 다른 차원에 존재합니다.","However, the clues you need will always lie in the other dimension.",しかし、欠片を見つける手がかりは常にもう一方の次元にあります。,,14.15,14.15,14.15
+intro.narration.05,주어진 시간은 단 15분.,You have only 15 minutes.,与えられた時間は15分。,,19.58,19.58,19.58
+intro.narration.06,기억하십시오. 두 개의 거울을 완성하는 열쇠는 서로 다른 두 차원의 협력입니다.,Remember. The key to restoring both mirrors lies in cooperation across dimensions.,覚えてください。二つの鏡を完成させる鍵は、二人の協力です。,,23.35,23.35,23.35
+intro.narration.07,행운을 빕니다.,Good luck.,幸運を祈ります。,,31.00,31.00,31.00
 # ===== 알림 자막 =====,,,,
 notice.mirror.obtain,거울을 얻었다. 거울 프레임에 맞춰보자,I got a mirror piece. Let's fit it into the mirror frame.,鏡を手に入れた。鏡のフレームにはめてみよう,
 notice.viewOnly,보는 용도인 것 같다,It seems to be just for looking at.,見るためのもののようだ,

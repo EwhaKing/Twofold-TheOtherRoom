@@ -177,10 +177,11 @@ public static class LocalizationTools
 
         // 일본어 폰트: 가나 전체 + 일본어 부호·전각 + 표의 ja 글자 중 한글 폰트에 없는 것
         var japanese = new SortedSet<char>();
-        AddRange(japanese, 0x3000, 0x303F);   // 、。「」 등
+        // 일본어 부호 — U+3000 블록을 통째로 넣으면 대부분 폰트에 없는 희귀 기호(〖〗, 쑤저우 숫자 등)까지 들어가므로 골라 넣음
+        AddString(japanese, "　、。〃々〆〇〈〉《》「」『』【】〒〓〔〕〜〝〟");
         AddRange(japanese, 0x3041, 0x3096);   // 히라가나
-        AddRange(japanese, 0x309B, 0x309F);
-        AddRange(japanese, 0x30A0, 0x30FF);   // 가타카나, ー
+        AddRange(japanese, 0x309B, 0x309E);   // ゛゜ゝゞ
+        AddRange(japanese, 0x30A1, 0x30FE);   // 가타카나, ・, ー, ヽヾ
         AddRange(japanese, 0xFF01, 0xFF5E);   // 전각 영숫자·기호
         foreach (var row in rows) AddString(japanese, Cell(row, ja));
         japanese.ExceptWith(korean);

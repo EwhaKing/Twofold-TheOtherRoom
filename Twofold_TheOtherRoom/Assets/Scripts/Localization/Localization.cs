@@ -1,17 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using UnityEngine;
 
-/// <summary>
-/// 번역 조회. 표는 Assets/Localization/Resources/LocalizationTable.csv (key,ko,en,ja,note)
+
+/// 번역 조회. 표는 Assets/Localization/Resources/LocalizationTable.csv (key,ko,en,ja,note,ko_time,en_time,ja_time)
+/// *_time 열은 나레이션 자막의 언어별 시작 시각(초). 나머지 줄은 비워둠
 ///
 /// 사용 예시)
 /// label.text = Localization.Get("ui.settings.title");          // 키로 조회
 /// label.text = Localization.Get("ui.pause.pausedBy", name);    // {0} 자리 채우기
 /// label.text = Localization.Translate(serializedKoreanText);    // 키 또는 한국어 원문으로 조회
 /// Localization.LanguageChanged += Refresh;                     // 언어 확정 시 알림. OnDestroy에서 해제
-/// </summary>
+
 public static class Localization
 {
     const string TableResource = "LocalizationTable";
@@ -27,6 +29,9 @@ public static class Localization
 
     // key → 언어별 문장 (Columns 순서)
     static Dictionary<string, string[]> _byKey;
+
+    // key → 언어별 시작 시각(초) (Columns 순서). 빈 칸은 null. 시각이 하나라도 적힌 줄만 들어감
+    static Dictionary<string, float?[]> _timesByKey;
 
     // 공백 제거한 한국어 원문 → key. 인스펙터에 한국어로 적힌 문자열용
     static Dictionary<string, string> _keyByKorean;
@@ -99,11 +104,11 @@ public static class Localization
         return args == null || args.Length == 0 ? text : Format(key, text, args);
     }
 
-    /// <summary>
+
     /// 키 또는 한국어 원문을 현재 언어로 바꿈. 둘 다 표에 없으면 받은 그대로.
     /// 한국어 원문은 공백·줄바꿈을 무시하고 비교함 ("물체이동" = "물체 이동")
     /// 한국어일 땐 받은 문자열을 그대로 돌려줌 — 기존 줄바꿈/배치 유지
-    /// </summary>
+
     public static string Translate(string textOrKey)
     {
         if (string.IsNullOrEmpty(textOrKey)) return textOrKey;
@@ -121,6 +126,16 @@ public static class Localization
 
         if (_byKey.ContainsKey(textOrKey)) return textOrKey;
         return _keyByKorean.TryGetValue(Normalize(textOrKey), out var key) ? key : null;
+    }
+
+    /// 키에 적힌 현재 언어의 시작 시각(초). 비어 있으면 한국어 시각, 그것도 없으면 fallback
+    public static float GetTime(string key, float fallback)
+    {
+        if (string.IsNullOrEmpty(key)) return fallback;
+        EnsureLoaded();
+        if (!_timesByKey.TryGetValue(key, out var times)) return fallback;
+
+        return times[(int)Current] ?? times[0] ?? fallback;
     }
 
     public static bool HasKey(string key)
@@ -167,6 +182,7 @@ public static class Localization
 
         _byKey = new Dictionary<string, string[]>();
         _keyByKorean = new Dictionary<string, string>();
+        _timesByKey = new Dictionary<string, float?[]>();
 
         var asset = Resources.Load<TextAsset>(TableResource);
         if (asset == null)
@@ -184,6 +200,10 @@ public static class Localization
         var langCols = new int[Columns.Length];
         for (int i = 0; i < Columns.Length; i++)
             langCols[i] = header.IndexOf(Columns[i]);
+
+        var timeCols = new int[Columns.Length];
+        for (int i = 0; i < Columns.Length; i++)
+            timeCols[i] = header.IndexOf(Columns[i] + "_time");
 
         if (keyCol < 0 || langCols[0] < 0)
         {
@@ -204,11 +224,34 @@ public static class Localization
             if (_byKey.ContainsKey(key))
                 Debug.LogWarning($"[Localization] 중복 키: {key} ({r + 1}번째 줄)");
             _byKey[key] = texts;
+            LoadTimes(key, row, timeCols);
 
             string ko = Normalize(texts[0]);
             if (ko.Length > 0 && !_keyByKorean.ContainsKey(ko))
                 _keyByKorean[ko] = key;
         }
+    }
+
+    static void LoadTimes(string key, List<string> row, int[] timeCols)
+    {
+        float?[] times = null;
+
+        for (int i = 0; i < timeCols.Length; i++)
+        {
+            string cell = Cell(row, timeCols[i]).Trim();
+            if (cell.Length == 0) continue;
+
+            if (!float.TryParse(cell, NumberStyles.Float, CultureInfo.InvariantCulture, out float seconds))
+            {
+                Debug.LogWarning($"[Localization] 시각은 숫자만 적을 것: {key} {Columns[i]}_time = {cell}");
+                continue;
+            }
+
+            times ??= new float?[Columns.Length];
+            times[i] = seconds;
+        }
+
+        if (times != null) _timesByKey[key] = times;
     }
 
     static string Cell(List<string> row, int col) =>
