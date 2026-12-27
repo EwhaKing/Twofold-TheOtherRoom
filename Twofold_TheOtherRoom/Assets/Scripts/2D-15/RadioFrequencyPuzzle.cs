@@ -20,8 +20,8 @@ public class RadioFrequencyPuzzle :
     [SerializeField] private Button resetButton;
 
     [Header("주파수 설정")]
-    [SerializeField] private float minimumFrequency = 0f;
-    [SerializeField] private float maximumFrequency = 180f;
+    [SerializeField] private float minimumFrequency = 160f;
+    [SerializeField] private float maximumFrequency = 170f;
 
     [SerializeField] private float frequencyStep = 0.1f;
 
@@ -40,15 +40,19 @@ public class RadioFrequencyPuzzle :
     [SerializeField]
     private float[] targetFrequencies =
     {
-        171.2f,
-        160.1f,
-        163.8f,
-        175.5f
+        163.5f,
+        160.2f,
+        168.7f,
+        165.9f
     };
 
-    [Header("알파벳 소리")]
-    [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip[] alphabetSounds;
+    private static readonly SFXType[] AlphabetSounds =
+    {
+        SFXType.AlphaS,
+        SFXType.AlphaE,
+        SFXType.AlphaL,
+        SFXType.AlphaF
+    };
 
     private float currentFrequency;
     private float previousMouseAngle;
@@ -285,32 +289,12 @@ public class RadioFrequencyPuzzle :
 
     private void PlayAlphabetSound(int soundIndex)
     {
-        if (audioSource == null)
+        if (SoundManager.Instance == null || soundIndex < 0 || soundIndex >= AlphabetSounds.Length)
         {
             return;
         }
 
-        if (alphabetSounds == null)
-        {
-            return;
-        }
-
-        if (
-            soundIndex < 0 ||
-            soundIndex >= alphabetSounds.Length
-        )
-        {
-            return;
-        }
-
-        if (alphabetSounds[soundIndex] == null)
-        {
-            return;
-        }
-
-        audioSource.PlayOneShot(
-            alphabetSounds[soundIndex]
-        );
+        SoundManager.Instance.PlaySFX(AlphabetSounds[soundIndex]);
     }
 
     private void CompletePuzzle()
@@ -352,11 +336,6 @@ public class RadioFrequencyPuzzle :
         if (dialRect != null)
         {
             dialRect.localEulerAngles = Vector3.zero;
-        }
-
-        if (audioSource != null)
-        {
-            audioSource.Stop();
         }
 
         UpdateFrequencyText();
