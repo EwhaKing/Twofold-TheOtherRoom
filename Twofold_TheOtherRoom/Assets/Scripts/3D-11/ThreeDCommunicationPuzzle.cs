@@ -214,7 +214,7 @@ public class ThreeDCommunicationPuzzle : MonoBehaviour, IInteractable, ICloseIns
 
 
     /// Enter를 눌렀을 때 알파벳을 순서대로 검사합니다.
-    private void SubmitAlphabet()
+    public void SubmitAlphabet()
     {
         if (phase != Phase.AlphabetInput && phase != Phase.ShapeReveal)
             return;
