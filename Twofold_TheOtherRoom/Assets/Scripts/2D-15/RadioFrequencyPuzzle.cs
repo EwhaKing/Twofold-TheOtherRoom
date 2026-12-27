@@ -1,4 +1,3 @@
-
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -26,19 +25,12 @@ public class RadioFrequencyPuzzle :
     [SerializeField] private float frequencyStep = 0.1f;
 
     [Header("다이얼 회전 설정")]
-
-    // 주파수가 변경되는 각도 구간
     [SerializeField] private float angleStep = 45f;
-
-    // 각도 구간마다 변경되는 주파수
     [SerializeField] private float frequencyChangePerStep = 0.1f;
-
-    // 너무 작은 마우스 움직임은 무시
     [SerializeField] private float minimumDragAngle = 2f;
 
     [Header("정답 주파수")]
-    [SerializeField]
-    private float[] targetFrequencies =
+    [SerializeField] private float[] targetFrequencies =
     {
         163.5f,
         160.2f,
@@ -56,316 +48,138 @@ public class RadioFrequencyPuzzle :
 
     private float currentFrequency;
     private float previousMouseAngle;
-    private float visualDialAngle;
-
-    // 드래그 중 누적된 회전 각도
     private float accumulatedAngle;
-
-    // 드래그 시작 시점의 주파수
     private float startFrequency;
-
     private int currentTargetIndex;
     private bool isDragging;
-    private bool isPuzzleComplete;
 
     private void Start()
     {
         if (dialRect == null)
-        {
             dialRect = transform as RectTransform;
-        }
 
         if (resetButton != null)
-        {
             resetButton.onClick.AddListener(ResetPuzzle);
-        }
 
         ResetPuzzle();
     }
 
+    private void OnDestroy()
+    {
+        if (resetButton != null)
+            resetButton.onClick.RemoveListener(ResetPuzzle);
+    }
+
+    public void ResetPuzzle()
+    {
+        isDragging = false;
+        currentTargetIndex = 0;
+        currentFrequency = minimumFrequency;
+
+        if (resetButton != null)
+            resetButton.interactable = true;
+
+        if (dialRect != null)
+            dialRect.localEulerAngles = Vector3.zero;
+
+        UpdateFrequencyText();
+    }
+
     public void OnPointerDown(PointerEventData eventData)
     {
-        if (isPuzzleComplete)
-        {
+        if (dialRect == null || currentTargetIndex >= targetFrequencies.Length)
             return;
-        }
 
         isDragging = true;
-
-        // 처음 잡은 위치를 기준으로 회전량 계산
         previousMouseAngle = GetMouseAngle(eventData);
-
         accumulatedAngle = 0f;
         startFrequency = currentFrequency;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging || isPuzzleComplete)
-        {
+        if (!isDragging)
             return;
-        }
 
-        float currentMouseAngle = GetMouseAngle(eventData);
+        float angle = GetMouseAngle(eventData);
+        float delta = Mathf.DeltaAngle(previousMouseAngle, angle);
+        previousMouseAngle = angle;
 
-        float angleDifference = Mathf.DeltaAngle(
-            previousMouseAngle,
-            currentMouseAngle
-        );
+        // 시계 방향으로 돌리면 주파수가 증가한다.
+        dialRect.Rotate(0f, 0f, delta);
+        accumulatedAngle -= delta;
 
-        previousMouseAngle = currentMouseAngle;
+        float frequency = GetDialFrequency();
+        if (Mathf.Approximately(currentFrequency, frequency))
+            return;
 
-        // 시계 방향을 양수로 누적
-        accumulatedAngle -= angleDifference;
-
-        // 다이얼 이미지를 마우스 방향으로 회전
-        visualDialAngle += angleDifference;
-
-        if (dialRect != null)
-        {
-            dialRect.localEulerAngles = new Vector3(
-                0f,
-                0f,
-                visualDialAngle
-            );
-        }
-
-        // 회전 각도에 따른 주파수 미리보기
-        UpdateFrequencyByAngle();
+        currentFrequency = frequency;
+        UpdateFrequencyText();
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         if (!isDragging)
-        {
             return;
-        }
 
         isDragging = false;
-
-        // 마우스를 놓으면 주파수 확정
-        UpdateFrequencyByAngle();
-
-        // 실제로 다이얼을 돌렸을 때만 정답 검사
         if (Mathf.Abs(accumulatedAngle) >= minimumDragAngle)
-        {
             CheckCorrectFrequency();
-        }
-
-        accumulatedAngle = 0f;
     }
 
     private float GetMouseAngle(PointerEventData eventData)
     {
-        Camera eventCamera = eventData.pressEventCamera;
-        RectTransform referenceRect =
-            dialRect.parent as RectTransform;
-
-        if (referenceRect == null)
-        {
-            referenceRect = dialRect;
-        }
-
+        RectTransform referenceRect = dialRect.parent as RectTransform ?? dialRect;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(
-            referenceRect,
-            eventData.position,
-            eventCamera,
-            out Vector2 localMousePosition
-        );
+            referenceRect, eventData.position, eventData.pressEventCamera, out Vector2 position);
 
-        Vector3 centerWorld =
-            dialRect.TransformPoint(dialRect.rect.center);
-
-        Vector2 dialCenter =
-            referenceRect.InverseTransformPoint(centerWorld);
-
-        Vector2 direction =
-            localMousePosition - dialCenter;
-
-        return Mathf.Atan2(
-            direction.y,
-            direction.x
-        ) * Mathf.Rad2Deg;
+        Vector2 center = referenceRect.InverseTransformPoint(dialRect.TransformPoint(dialRect.rect.center));
+        Vector2 direction = position - center;
+        return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
     }
 
-    private void UpdateFrequencyByAngle()
+    private float GetDialFrequency()
     {
-        float absoluteAngle = Mathf.Abs(accumulatedAngle);
+        float angle = Mathf.Abs(accumulatedAngle);
+        if (angle < minimumDragAngle)
+            return startFrequency;
 
-        // 클릭하거나 아주 조금 움직였을 때는 변경 X
-        if (absoluteAngle < minimumDragAngle)
-        {
-            currentFrequency = startFrequency;
-
-            UpdateFrequencyText();
-            return;
-        }
-
-        // 0~45도: 1단계
-        // 45~90도: 2단계
-        // 90~135도: 3단계
-        int steps = Mathf.CeilToInt(
-            absoluteAngle / Mathf.Max(angleStep, 0.01f)
-        );
-
-        // 시계 방향: 증가, 반시계 방향: 감소
-        float direction = Mathf.Sign(accumulatedAngle);
-
-        float frequencyChange =
-            steps * frequencyChangePerStep * direction;
-
-        currentFrequency =
-            startFrequency + frequencyChange;
-
-        currentFrequency = Mathf.Clamp(
-            currentFrequency,
-            minimumFrequency,
-            maximumFrequency
-        );
-
-        currentFrequency = Mathf.Round(
-            currentFrequency / frequencyStep
-        ) * frequencyStep;
-
-        currentFrequency = RoundToOneDecimal(
-            currentFrequency
-        );
-
-        UpdateFrequencyText();
+        int steps = Mathf.CeilToInt(angle / Mathf.Max(angleStep, 0.01f));
+        float change = steps * frequencyChangePerStep * Mathf.Sign(accumulatedAngle);
+        float frequency = Mathf.Clamp(startFrequency + change, minimumFrequency, maximumFrequency);
+        return RoundToOneDecimal(Mathf.Round(frequency / frequencyStep) * frequencyStep);
     }
 
     private void CheckCorrectFrequency()
     {
-        if (isPuzzleComplete)
-        {
+        float target = RoundToOneDecimal(targetFrequencies[currentTargetIndex]);
+        if (!Mathf.Approximately(currentFrequency, target))
             return;
-        }
 
-        if (currentTargetIndex >= targetFrequencies.Length)
-        {
+        if (SoundManager.Instance != null && currentTargetIndex < AlphabetSounds.Length)
+            SoundManager.Instance.PlaySFX(AlphabetSounds[currentTargetIndex]);
+
+        currentTargetIndex++;
+        if (currentTargetIndex < targetFrequencies.Length)
             return;
-        }
 
-        float expectedFrequency =
-            RoundToOneDecimal(
-                targetFrequencies[currentTargetIndex]
-            );
-
-        if (Mathf.Approximately(
-            currentFrequency,
-            expectedFrequency
-        ))
-        {
-            Debug.Log(
-                $"{currentTargetIndex + 1}번째 주파수 정답: " +
-                $"{expectedFrequency:F1} MHz"
-            );
-
-            PlayAlphabetSound(currentTargetIndex);
-
-            currentTargetIndex++;
-
-            if (currentTargetIndex >= targetFrequencies.Length)
-            {
-                CompletePuzzle();
-            }
-            else
-            {
-                Debug.Log(
-                    $"다음 단계로 진행합니다. " +
-                    $"현재 진행도: {currentTargetIndex} / " +
-                    $"{targetFrequencies.Length}"
-                );
-            }
-        }
-        else
-        {
-            Debug.Log(
-                $"현재 주파수 {currentFrequency:F1} MHz는 " +
-                $"{currentTargetIndex + 1}번째 정답이 아닙니다."
-            );
-        }
-    }
-
-    private void PlayAlphabetSound(int soundIndex)
-    {
-        if (SoundManager.Instance == null || soundIndex < 0 || soundIndex >= AlphabetSounds.Length)
-        {
-            return;
-        }
-
-        SoundManager.Instance.PlaySFX(AlphabetSounds[soundIndex]);
-    }
-
-    private void CompletePuzzle()
-    {
-        isPuzzleComplete = true;
-        isDragging = false;
+        if (resetButton != null)
+            resetButton.interactable = false;
 
         if (PuzzleManager.Instance != null)
-        {
-            PuzzleManager.Instance.ReportSolved(
-                puzzleId,
-                dimension
-            );
-        }
+            PuzzleManager.Instance.ReportSolved(puzzleId, dimension);
         else
-        {
-            Debug.LogWarning(
-                "씬에서 PuzzleManager를 찾을 수 없습니다."
-            );
-        }
-
-        Debug.Log(
-            "clear"
-        );
-    }
-
-    public void ResetPuzzle()
-    {
-        currentFrequency = minimumFrequency;
-        currentTargetIndex = 0;
-
-        isDragging = false;
-        isPuzzleComplete = false;
-
-        visualDialAngle = 0f;
-        accumulatedAngle = 0f;
-        startFrequency = minimumFrequency;
-
-        if (dialRect != null)
-        {
-            dialRect.localEulerAngles = Vector3.zero;
-        }
-
-        UpdateFrequencyText();
-
-        Debug.Log(
-            "주파수 퍼즐이 초기화되었습니다."
-        );
+            Debug.LogWarning("씬에서 PuzzleManager를 찾을 수 없습니다.");
     }
 
     private void UpdateFrequencyText()
     {
         if (frequencyText != null)
-        {
-            frequencyText.text =
-                $"{currentFrequency:F1} MHz";
-        }
+            frequencyText.text = $"{currentFrequency:F1} MHz";
     }
 
-    private float RoundToOneDecimal(float value)
+    private static float RoundToOneDecimal(float value)
     {
         return Mathf.Round(value * 10f) / 10f;
-    }
-
-    private void OnDestroy()
-    {
-        if (resetButton != null)
-        {
-            resetButton.onClick.RemoveListener(
-                ResetPuzzle
-            );
-        }
     }
 }
