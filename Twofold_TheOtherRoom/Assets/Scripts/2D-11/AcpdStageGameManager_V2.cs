@@ -40,8 +40,8 @@ public class AcpdStageGameManager_V2 : MonoBehaviour
     private Puzzle11 puzzle;
     private bool cleared3D;
 
-    private const string ClearMessage =
-        "<size=62><cspace=-0.03em><voffset=-0.25em>3D 거울 획득 확인</voffset></cspace></size>";
+    private static string ClearMessage =>
+        $"<size=62><cspace=-0.03em><voffset=-0.25em>{Localization.Get("puzzle.2d11.clear")}</voffset></cspace></size>";
     private string ClearText => cleared3D ? ClearMessage : "";
 
     private void Awake()
@@ -330,7 +330,7 @@ public class AcpdStageGameManager_V2 : MonoBehaviour
             activeTimerCoroutine = null;
         }
 
-        displayAlphabetText.text = "<size=55><voffset=-20px>다시 입력하세요</voffset></size>";
+        displayAlphabetText.text = $"<size=55><voffset=-20px>{Localization.Get("puzzle.2d11.retry")}</voffset></size>";
 
         if (timerBarImage != null)
         {

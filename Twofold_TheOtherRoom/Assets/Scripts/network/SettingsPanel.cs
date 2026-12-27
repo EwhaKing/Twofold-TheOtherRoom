@@ -58,6 +58,21 @@ public class SettingsPanel : MonoBehaviour
         btnDefault.onClick.AddListener(OnDefault);
         btnConfirm.onClick.AddListener(OnConfirm);
         btnBack.onClick.AddListener(OnBack);
+
+        Localization.LanguageChanged += OnLanguageChanged;
+    }
+
+    void OnDestroy()
+    {
+        Localization.LanguageChanged -= OnLanguageChanged;
+    }
+
+    // 드롭다운 항목(창 모드/전체 화면)은 코드로 채우므로 다시 만들어야 번역됨
+    void OnLanguageChanged()
+    {
+        BuildOptions();
+        dropdownResolution.SetValueWithoutNotify(GameSettings.IndexOfResolution(_draft.Resolution));
+        dropdownScreenMode.SetValueWithoutNotify(GameSettings.IndexOfScreenMode(_draft.screenMode));
     }
 
     #region Open / Close

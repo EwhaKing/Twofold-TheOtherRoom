@@ -48,8 +48,24 @@ public class IntroSkipButton : MonoBehaviour
                               && session.Intro == IntroPhase.Running
                               && !requested;
 
-        string text = requested ? waitingText : idleText;
+        string text = Translated(requested ? waitingText : idleText);
         if (label.text != text) label.text = text;
+    }
+
+    // 매 프레임 불리므로 번역 결과를 원문·언어별로 기억
+    private string _translatedFrom;
+    private Language _translatedLanguage;
+    private string _translated;
+
+    private string Translated(string source)
+    {
+        if (source != _translatedFrom || Localization.Current != _translatedLanguage)
+        {
+            _translatedFrom = source;
+            _translatedLanguage = Localization.Current;
+            _translated = Localization.Translate(source);
+        }
+        return _translated;
     }
 
     private void Request()

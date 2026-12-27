@@ -76,10 +76,10 @@ public class ModeSelectView : ScreenView
         string mine  = mode == 0 ? modeName1 : modeName2;
         string other = mode == 0 ? modeName2 : modeName1;
         if (confirmQuestion != null)
-            confirmQuestion.text = $"정말 {mine}를 선택합니까?";
+            confirmQuestion.text = Localization.Get("ui.modeSelect.confirm", mine);
 
         if (confirmDetail != null)
-            confirmDetail.text = $"* 다른 플레이어는 자동으로 {other}가 됩니다.";
+            confirmDetail.text = Localization.Get("ui.modeSelect.confirmDetail", other);
 
         if (confirmPanel != null)
             confirmPanel.SetActive(true);
