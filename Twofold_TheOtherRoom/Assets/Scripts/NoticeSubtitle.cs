@@ -20,6 +20,9 @@ public class NoticeSubtitle : MonoBehaviour
 
     [SerializeField] private CanvasGroup group;
 
+    [Tooltip("회색 상자. 문구가 두 줄 이상이면 늘어난 줄만큼 높아짐")]
+    [SerializeField] private RectTransform background;
+
     [Header("Timing")]
     [Tooltip("선명하게 유지하는 시간(초)")]
     [SerializeField] private float hold = 1f;
@@ -29,6 +32,9 @@ public class NoticeSubtitle : MonoBehaviour
 
     /// 캔버스 정렬. 인트로(500) 위, 일시정지(1000) 아래
     private const int SortingOrder = 600;
+
+    /// 한 줄일 때 상자 높이. 프리팹에 적힌 값
+    private float _baseHeight;
 
     private Coroutine _routine;
 
@@ -49,6 +55,8 @@ public class NoticeSubtitle : MonoBehaviour
         Instance = this;
 
         if (TryGetComponent(out Canvas canvas)) canvas.sortingOrder = SortingOrder;
+
+        if (background != null) _baseHeight = background.sizeDelta.y;
 
         Hide();
     }
@@ -126,9 +134,24 @@ public class NoticeSubtitle : MonoBehaviour
         _current = message;
         _fading = false;
 
-        if (text != null) text.text = message;
+        // 알림·나레이션은 전부 여기를 거침. 인스펙터의 한국어 원문 또는 키를 현재 언어로
+        if (text != null) text.text = Localization.Translate(message);
         if (group != null) group.alpha = 1f;
         if (content != null && !content.activeSelf) content.SetActive(true);
+
+        FitBackground();   // 줄 수 계산은 텍스트가 켜진 뒤에
+    }
+
+    /// 한 줄이면 원래 높이, 두 줄 이상이면 추가된 줄 높이만큼 늘림
+    private void FitBackground()
+    {
+        if (background == null || text == null) return;
+
+        text.ForceMeshUpdate();
+        int lines = Mathf.Max(1, text.textInfo.lineCount);
+        float extra = text.preferredHeight * (lines - 1) / lines;
+
+        background.sizeDelta = new Vector2(background.sizeDelta.x, _baseHeight + extra);
     }
 
     private void Hide()

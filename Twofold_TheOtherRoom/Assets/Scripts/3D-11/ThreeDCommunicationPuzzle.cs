@@ -228,7 +228,7 @@ public class ThreeDCommunicationPuzzle : MonoBehaviour, IInteractable, ICloseIns
             {
                 SoundManager.Instance.PlaySFX(SFXType.WrongBtn);
             }
-            SetFeedback("정답이 아닙니다.");
+            SetFeedback(Localization.Get("puzzle.3d11.wrong"));
             if (alphabetInput != null)
             {
                 alphabetInput.text = string.Empty;
@@ -236,7 +236,7 @@ public class ThreeDCommunicationPuzzle : MonoBehaviour, IInteractable, ICloseIns
             }
             return;
         }
-        SetFeedback("정답입니다.");
+        SetFeedback(Localization.Get("puzzle.3d11.correct"));
 
         // 마지막(3단계 뒤) 알파벳까지 맞히면 7번째 화면 완료 후 Clear.
         if (currentStageIndex == stages.Length - 1)
@@ -327,7 +327,7 @@ public class ThreeDCommunicationPuzzle : MonoBehaviour, IInteractable, ICloseIns
 
         SetStageLabel(string.Empty);
         if (instructionText != null)
-            instructionText.text = "상대를 통해 알파벳 3자리를 입력하세요";
+            instructionText.text = Localization.Get("puzzle.3d11.input");
         SetFeedback(string.Empty);
         if (alphabetInput != null)
         {
@@ -369,10 +369,10 @@ public class ThreeDCommunicationPuzzle : MonoBehaviour, IInteractable, ICloseIns
         if (resetButton != null) resetButton.SetActive(true);
         if (stageText != null) stageText.gameObject.SetActive(true);
         if (feedbackText != null) feedbackText.gameObject.SetActive(true);
-        SetStageLabel($"{stageIndex + 1}단계");
+        SetStageLabel(Localization.Get("puzzle.3d11.stage", stageIndex + 1));
         SetFeedback(string.Empty);
         if (instructionText != null)
-            instructionText.text = "3초 안에 도형을 기억해서 상대에게 알려주세요.";
+            instructionText.text = Localization.Get("puzzle.3d11.memorize");
 
         PopulateShapeImages(stages[stageIndex]);
         UpdateTimerUI();
@@ -387,7 +387,7 @@ public class ThreeDCommunicationPuzzle : MonoBehaviour, IInteractable, ICloseIns
 
 
         if (instructionText != null)
-            instructionText.text = "상대가 알려준 알파벳을 순서대로 입력하세요.";
+            instructionText.text = Localization.Get("puzzle.3d11.enter");
         SetFeedback(string.Empty);
         if (alphabetInput != null)
         {
