@@ -42,7 +42,30 @@ public class PictureLightController3D20 : MonoBehaviour
     [Tooltip("파랑 조명에서 꺼짐")]
     [SerializeField] private GameObject sun;
 
+    [Header("Canvas")]
+    [Tooltip("canvas 배경의 Mesh Renderer")]
+    [SerializeField] private Renderer canvas;
+
+    [Header("Off Colors")]
+    [Tooltip("불 다 껐을 때 그림 색")]
+    [SerializeField] private Color pictureOffColor = Color.white;
+    [Tooltip("불 다 껐을 때 캔버스 색")]
+    [SerializeField] private Color canvasOffColor = Color.white;
+
     private readonly List<FloorButton3D20> onButtons = new();
+
+    private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+    private MaterialPropertyBlock block;
+    private Renderer cloudRenderer, houseRenderer, grassRenderer, sunRenderer;
+
+    void Awake()
+    {
+        block = new MaterialPropertyBlock();
+        cloudRenderer = cloud.GetComponent<Renderer>();
+        houseRenderer = house.GetComponent<Renderer>();
+        grassRenderer = grass.GetComponent<Renderer>();
+        sunRenderer = sun.GetComponent<Renderer>();
+    }
 
     void OnEnable()
     {
@@ -85,6 +108,7 @@ public class PictureLightController3D20 : MonoBehaviour
         int mask = GetColorMask();
         ChangeLightColor(mask);
         ChangeDrawing(mask);
+        ChangeBaseColors(mask != 0);
     }
 
     int GetColorMask()
@@ -120,5 +144,24 @@ public class PictureLightController3D20 : MonoBehaviour
         house.SetActive(mask != Y && mask != (R | G));
         grass.SetActive(mask != (R | B));
         sun.SetActive(mask != B);
+    }
+
+    void ChangeBaseColors(bool isLightOn)
+    {
+        Color light = pictureLight.color;
+        SetBaseColor(canvas, isLightOn ? light : canvasOffColor);
+
+        SetBaseColor(cloudRenderer, isLightOn ? Mix(orange, light) : pictureOffColor);
+        SetBaseColor(houseRenderer, isLightOn ? Mix(yellow, light) : pictureOffColor);
+        SetBaseColor(grassRenderer, isLightOn ? Mix(purple, light) : pictureOffColor);
+        SetBaseColor(sunRenderer, isLightOn ? Mix(blue, light) : pictureOffColor);
+    }
+
+    Color Mix(Color answer, Color light) => Color.Lerp(answer, light, 0.5f);
+
+    void SetBaseColor(Renderer target, Color color)
+    {
+        block.SetColor(BaseColorId, color);
+        target.SetPropertyBlock(block);
     }
 }

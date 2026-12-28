@@ -296,6 +296,9 @@ MonoBehaviour:
   house: {fileID: 8080937757635108665}
   grass: {fileID: 2893624277035587519}
   sun: {fileID: 2088783796027156904}
+  canvas: {fileID: 545750791103498295}
+  pictureOffColor: {r: 0.9433962, g: 0.9433962, b: 0.9433962, a: 1}
+  canvasOffColor: {r: 0.94509804, g: 0.94509804, b: 0.94509804, a: 1}
 --- !u!1 &1822838732784703797
 GameObject:
   m_ObjectHideFlags: 0
@@ -942,7 +945,7 @@ Light:
   serializedVersion: 13
   m_Type: 0
   m_Color: {r: 1, g: 0, b: 0, a: 1}
-  m_Intensity: 30
+  m_Intensity: 50
   m_Range: 10
   m_SpotAngle: 119.33334
   m_InnerSpotAngle: 93.00981
@@ -1506,6 +1509,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b4ae9d639323e4e469a323f89952c890, type: 3}
+--- !u!23 &545750791103498295 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6802615143042252404, guid: b4ae9d639323e4e469a323f89952c890, type: 3}
+  m_PrefabInstance: {fileID: 2741184614866012603}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &2413961970054573648 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b4ae9d639323e4e469a323f89952c890, type: 3}
