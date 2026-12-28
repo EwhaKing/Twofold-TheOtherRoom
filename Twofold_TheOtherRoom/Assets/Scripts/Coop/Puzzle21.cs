@@ -35,7 +35,7 @@ public class Puzzle21 : CoopPuzzle
         new DrawingStage { answer = 4,  hintSide = PuzzleDimension.ThreeD },
         new DrawingStage { answer = 6,  hintSide = PuzzleDimension.TwoD   },
         new DrawingStage { answer = 14, hintSide = PuzzleDimension.ThreeD },
-        new DrawingStage { answer = 9,  hintSide = PuzzleDimension.TwoD   },
+        new DrawingStage { answer = 11, hintSide = PuzzleDimension.TwoD   },
     };
 
     #endregion
@@ -80,9 +80,11 @@ public class Puzzle21 : CoopPuzzle
     public PuzzleDimension ActorSide =>
         HintSide == PuzzleDimension.TwoD ? PuzzleDimension.ThreeD : PuzzleDimension.TwoD;
 
-    /// <summary>내 화면에서 칠해진 칸인지. 지난 단계 정답은 양쪽, 이번 단계 정답은 힌트 쪽만</summary>
+    /// <summary>내 화면에서 칠해진 칸인지. 지난 단계 정답은 양쪽, 이번 단계 정답은 힌트 쪽만, 완료 후엔 전부</summary>
     public bool IsPainted(int square, PuzzleDimension me)
     {
+        if (Solved) return true;
+
         for (int i = 0; i < stages.Length; i++)
         {
             if (stages[i].answer != square) continue;
