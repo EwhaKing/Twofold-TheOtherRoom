@@ -1,6 +1,4 @@
-
 using UnityEngine;
-using System.Collections;
 
 [RequireComponent(typeof(Renderer))]
 public class stick3d18 : MonoBehaviour, IInteractable
@@ -17,14 +15,29 @@ public class stick3d18 : MonoBehaviour, IInteractable
     public int StickIndex =>
         (stageNumber - 1) * 4 + (stickNumber - 1);
 
+    private bool isActive = false;
+
+    public bool CanInteract =>
+        isActive &&
+        manager != null &&
+        manager.CanPressStick(this);
+
     [Header("Light")]
     [SerializeField] private Light pointLight;
 
+    [Header("Colors")]
+    [SerializeField] private Color inactiveColor = Color.gray;
+    [SerializeField] private Color activeColor = Color.white;
+    [SerializeField] private Color correctColor =
+        new Color32(0, 254, 4, 255);
+    [SerializeField] private Color wrongColor =
+        new Color32(255, 0, 30, 255);
+
     private Renderer lightRenderer;
     private Material mat;
-    private Coroutine blinkCoroutine;
 
-    private bool isLit = false;
+    private int interactableLayer;
+    private int ignoreRaycastLayer;
 
     public void Setup(
         gamemanager3D18 puzzleManager,
@@ -38,6 +51,10 @@ public class stick3d18 : MonoBehaviour, IInteractable
 
     private void Awake()
     {
+        interactableLayer = LayerMask.NameToLayer("Interactable");
+        ignoreRaycastLayer = LayerMask.NameToLayer("Ignore Raycast");
+
+
         lightRenderer = GetComponent<Renderer>();
 
         if (lightRenderer != null)
@@ -51,67 +68,37 @@ public class stick3d18 : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (manager == null)
+        if (!CanInteract)
             return;
 
         manager.TryPressStick(this);
     }
 
-    public void SetLit(bool lit)
+    public void SetActiveLight()
     {
-        if (isLit == lit)
-            return;
-
-        isLit = lit;
-
-        if (blinkCoroutine != null)
-        {
-            StopCoroutine(blinkCoroutine);
-            blinkCoroutine = null;
-        }
-
-        if (lit)
-        {
-            ColorUtility.TryParseHtmlString(
-                "#00fe04", out Color color
-            );
-
-            SetLight(color);
-        }
-        else
-        {
-            TurnOff();
-        }
+        SetInteraction(true);
+        SetLight(activeColor);
     }
 
-    public void BlinkWrong()
+    public void SetCorrectLight()
     {
-        if (isLit)
-            return;
-
-        if (blinkCoroutine != null)
-        {
-            StopCoroutine(blinkCoroutine);
-            blinkCoroutine = null;
-        }
-
-        blinkCoroutine = StartCoroutine(BlinkRoutine());
+        SetInteraction(false);
+        SetLight(correctColor);
     }
 
-    private IEnumerator BlinkRoutine()
+    public void SetWrongLight()
     {
-        ColorUtility.TryParseHtmlString(
-            "#ff001e", out Color color
-        );
+        SetInteraction(false);
+        SetLight(wrongColor);
+    }
 
-        SetLight(color);
+    private void SetInteraction(bool active)
+    {
+        isActive = active && interactableLayer != -1;
 
-        yield return new WaitForSeconds(0.5f);
-
-        blinkCoroutine = null;
-
-        if (!isLit)
-            TurnOff();
+        gameObject.layer = isActive
+            ? interactableLayer
+            : ignoreRaycastLayer;
     }
 
     private void SetLight(Color color)
@@ -124,6 +111,8 @@ public class stick3d18 : MonoBehaviour, IInteractable
 
         if (mat != null)
         {
+            mat.color = color;
+
             mat.SetColor(
                 "_EmissionColor", color * 3f
             );
@@ -132,17 +121,16 @@ public class stick3d18 : MonoBehaviour, IInteractable
 
     public void TurnOff()
     {
-        if (blinkCoroutine != null)
-        {
-            StopCoroutine(blinkCoroutine);
-            blinkCoroutine = null;
-        }
+        SetInteraction(false);
 
         if (pointLight != null)
             pointLight.enabled = false;
 
         if (mat != null)
+        {
+            mat.color = inactiveColor;
             mat.SetColor("_EmissionColor", Color.black);
+        }
     }
 
     private void OnDestroy()
