@@ -157,7 +157,8 @@ public class PictureLightController3D20 : MonoBehaviour
         SetBaseColor(sunRenderer, isLightOn ? Mix(blue, light) : pictureOffColor);
     }
 
-    Color Mix(Color answer, Color light) => Color.Lerp(answer, light, 0.5f);
+    Color Mix(Color answer, Color light) =>
+        light == white ? white : Color.Lerp(answer, light, 0.5f);
 
     void SetBaseColor(Renderer target, Color color)
     {
