@@ -57,7 +57,7 @@ public class Pipe17Piece : MonoBehaviour, IPointerClickHandler
         }
 
         Puzzle17 puzzle = CoopPuzzle.Find<Puzzle17>(Puzzle17.Key);
-        if (puzzle != null && puzzle.Failed)
+        if (puzzle == null || !puzzle.Started || puzzle.Failed)
         {
             return;
         }
