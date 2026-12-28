@@ -51,23 +51,25 @@ public class Pipe17Piece : MonoBehaviour, IPointerClickHandler
 
     public void OnPointerClick(PointerEventData eventData)
     {
-        // 퍼즐을 이미 풀었으면 더 이상 클릭 안되게 함
         if (puzzleManager != null && puzzleManager.IsSolved)
         {
             return;
         }
 
-        // 시계 방향 90도 회전
+        Puzzle17 puzzle = CoopPuzzle.Find<Puzzle17>(Puzzle17.Key);
+        if (puzzle != null && puzzle.Failed)
+        {
+            return;
+        }
+
         transform.Rotate(0f, 0f, -90f);
 
-        // 회전 후 상태 확인
         puzzleManager?.RefreshPuzzle();
     }
 
 
     public void SetRandomRotation()
     {
-        // 0 / 90 / 180 / 270 중 랜덤으로 (정답 방향 기준으로)
         int randomQuarter = Random.Range(0, 4);
 
         float randomRotation =
@@ -90,7 +92,6 @@ public class Pipe17Piece : MonoBehaviour, IPointerClickHandler
 
     public bool IsCorrect()
     {
-        // 가짜 파이프는 정답 판정에서 제외
         if (!isAnswerPipe)
         {
             return true;
