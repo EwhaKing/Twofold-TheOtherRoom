@@ -16,12 +16,13 @@ public class NumberAlphabetPuzzle : MonoBehaviour
     [Header("UI")]
     [SerializeField] private GameObject numberPanel;
     [SerializeField] private GameObject alphabetPanel;
-    [SerializeField] private GameObject clearPanel;
 
     [Header("잠금 UI")]
     [SerializeField] private CanvasGroup puzzleCanvasGroup;
     [SerializeField] private GameObject lockPanel;
     [SerializeField] private TMP_Text lockTimerText;
+    [SerializeField] private GameObject numberQuestion;
+    [SerializeField] private GameObject alphabetQuestion;
 
     [Header("정답")]
     [SerializeField] private int correctNumber = 4;
@@ -29,11 +30,10 @@ public class NumberAlphabetPuzzle : MonoBehaviour
 
     [Header("오답 설정")]
     [SerializeField] private int maxWrongAnswers = 3;
-    [SerializeField] private float lockTime = 60f;
-
-    [Header("텍스트")]
-    [SerializeField] private TMP_Text wrongCountText;
-    [SerializeField] private TMP_Text resultText;
+    [SerializeField] private float lockTime = 5f;
+    private const float MaxLockTime = 15f;
+    private float lockDuration;
+    private int displayedSeconds;
 
     private PuzzleStep currentStep;
     private int wrongCount;
@@ -62,10 +62,7 @@ public class NumberAlphabetPuzzle : MonoBehaviour
         if (number == correctNumber)
         {
             wrongCount = 0;
-            UpdateWrongCount();
-
-            ShowAlphabetQuestion();
-            SetResult("정답입니다!");
+            ShowQuestion(PuzzleStep.Alphabet);
         }
         else
         {
@@ -97,9 +94,6 @@ public class NumberAlphabetPuzzle : MonoBehaviour
     {
         wrongCount++;
 
-        UpdateWrongCount();
-        SetResult("틀렸습니다.");
-
         if (wrongCount >= maxWrongAnswers)
             Lock();
     }
@@ -107,11 +101,10 @@ public class NumberAlphabetPuzzle : MonoBehaviour
     private void Lock()
     {
         isLocked = true;
-        lockEndTime = Time.unscaledTime + lockTime;
+        lockDuration = Mathf.Min(lockDuration + lockTime, MaxLockTime);
+        lockEndTime = Time.unscaledTime + lockDuration;
+        displayedSeconds = -1;
         SetInput(false);
-
-        if (lockPanel != null)
-            lockPanel.SetActive(true);
 
         RefreshLock();
     }
@@ -126,10 +119,11 @@ public class NumberAlphabetPuzzle : MonoBehaviour
             return;
         }
 
-        if (lockTimerText != null)
+        int seconds = Mathf.CeilToInt(remaining);
+        if (lockTimerText != null && seconds != displayedSeconds)
         {
-            lockTimerText.text =
-                $"3번 연속 틀렸습니다.\n{Mathf.CeilToInt(remaining)}초 후 다시 시도";
+            displayedSeconds = seconds;
+            lockTimerText.text = $"{maxWrongAnswers}번 연속 오류 - {seconds:00}초 후 다시 시도";
         }
     }
 
@@ -139,59 +133,23 @@ public class NumberAlphabetPuzzle : MonoBehaviour
         wrongCount = 0;
 
         SetInput(true);
-
-        if (lockPanel != null)
-            lockPanel.SetActive(false);
-
-        UpdateWrongCount();
-        SetResult("다시 시도할 수 있습니다.");
     }
 
-    private void ShowNumberQuestion()
+    private void ShowQuestion(PuzzleStep step)
     {
-        currentStep = PuzzleStep.Number;
-
-        if (numberPanel != null)
-            numberPanel.SetActive(true);
-
-        if (alphabetPanel != null)
-            alphabetPanel.SetActive(false);
-    }
-
-    private void ShowAlphabetQuestion()
-    {
-        currentStep = PuzzleStep.Alphabet;
-
-        if (numberPanel != null)
-            numberPanel.SetActive(false);
-
-        if (alphabetPanel != null)
-            alphabetPanel.SetActive(true);
+        currentStep = step;
+        if (numberPanel != null) numberPanel.SetActive(step == PuzzleStep.Number);
+        if (alphabetPanel != null) alphabetPanel.SetActive(step == PuzzleStep.Alphabet);
     }
 
     private void PuzzleClear()
     {
-        if (isSolved) return;
-
         isSolved = true;
-
-        Debug.Log("스테이지 클리어!");
 
         SetInput(false);
 
-        if (numberPanel != null)
-            numberPanel.SetActive(false);
-
-        if (alphabetPanel != null)
-            alphabetPanel.SetActive(false);
-
-        if (lockPanel != null)
-            lockPanel.SetActive(false);
-
-        if (clearPanel != null)
-            clearPanel.SetActive(true);
-
-        SetResult("스테이지 클리어!");
+        if (lockTimerText != null)
+            lockTimerText.text = "정답";
 
         if (PuzzleManager.Instance != null)
         {
@@ -205,47 +163,27 @@ public class NumberAlphabetPuzzle : MonoBehaviour
 
     private void SetInput(bool enable)
     {
-        if (puzzleCanvasGroup == null)
-            return;
+        if (puzzleCanvasGroup != null)
+        {
+            puzzleCanvasGroup.interactable = enable;
+            puzzleCanvasGroup.blocksRaycasts = true;
+        }
 
-        puzzleCanvasGroup.interactable = enable;
-        puzzleCanvasGroup.blocksRaycasts = enable;
-    }
-
-    private void UpdateWrongCount()
-    {
-        if (wrongCountText == null)
-            return;
-
-        string name = currentStep == PuzzleStep.Number ? "숫자 문제" : "알파벳 문제";
-
-        wrongCountText.text = $"{name} 오답 {wrongCount}/{maxWrongAnswers}";
-    }
-
-    private void SetResult(string message)
-    {
-        if (resultText != null)
-            resultText.text = message;
+        if (numberQuestion != null) numberQuestion.SetActive(enable);
+        if (alphabetQuestion != null) alphabetQuestion.SetActive(enable);
+        if (lockPanel != null) lockPanel.SetActive(!enable);
     }
 
     [ContextMenu("Reset Puzzle")]
     public void ResetPuzzle()
     {
         isSolved = false;
+        lockDuration = 0f;
         isLocked = false;
         wrongCount = 0;
 
-        if (clearPanel != null)
-            clearPanel.SetActive(false);
-
-        if (lockPanel != null)
-            lockPanel.SetActive(false);
-
         SetInput(true);
 
-        ShowNumberQuestion();
-
-        UpdateWrongCount();
-        SetResult("");
+        ShowQuestion(PuzzleStep.Number);
     }
 }
