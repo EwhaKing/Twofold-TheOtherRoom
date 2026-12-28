@@ -16,6 +16,9 @@ public class BlinkIntroPlayer : MonoBehaviour
     [Tooltip("Universal Renderer Data 에 추가한 Full Screen Pass Renderer Feature")]
     [SerializeField] private FullScreenPassRendererFeature blinkFeature;
 
+    [Tooltip("다른 Renderer Data(예: WebGL/모바일이 쓰는 Mobile_Renderer)에 추가한 같은 Feature. 플랫폼마다 쓰는 렌더러가 달라서 전부 같이 켜고 끔")]
+    [SerializeField] private FullScreenPassRendererFeature[] extraBlinkFeatures;
+
     [Tooltip("BlinkIntro 셰이더로 만든 머티리얼. 런타임에는 복사본 사용")]
     [SerializeField] private Material blinkMaterial;
 
@@ -96,9 +99,10 @@ public class BlinkIntroPlayer : MonoBehaviour
 
     private Material _runtimeMaterial;
 
-    // Hook 전 상태. Unhook 에서 그대로 복원.
-    private Material _originalPassMaterial;
-    private bool _originalFeatureActive;
+    // Hook 대상 Feature 들과 Hook 전 상태. Unhook 에서 그대로 복원.
+    private FullScreenPassRendererFeature[] _features;
+    private Material[] _originalPassMaterials;
+    private bool[] _originalFeatureActives;
     private bool _hooked;
 
     private void Awake()
@@ -111,6 +115,7 @@ public class BlinkIntroPlayer : MonoBehaviour
         }
 
         _runtimeMaterial = new Material(blinkMaterial) { name = blinkMaterial.name + " (Runtime)" };
+        CollectFeatures();
         ApplyLook();
     }
 
@@ -160,27 +165,48 @@ public class BlinkIntroPlayer : MonoBehaviour
 
     // ---------- 내부 ----------
 
-    /// 복사본 머티리얼을 Feature 에 끼우고 켬.
+    /// blinkFeature + extraBlinkFeatures 를 중복/null 없이 모음.
+    private void CollectFeatures()
+    {
+        var list = new System.Collections.Generic.List<FullScreenPassRendererFeature>();
+        if (blinkFeature != null) list.Add(blinkFeature);
+        if (extraBlinkFeatures != null)
+            foreach (var f in extraBlinkFeatures)
+                if (f != null && !list.Contains(f)) list.Add(f);
+
+        _features = list.ToArray();
+        _originalPassMaterials  = new Material[_features.Length];
+        _originalFeatureActives = new bool[_features.Length];
+    }
+
+    /// 복사본 머티리얼을 모든 Feature 에 끼우고 켬.
     private void Hook()
     {
-        if (_hooked || blinkFeature == null) return;
+        if (_hooked || _features == null || _features.Length == 0) return;
 
-        _originalPassMaterial  = blinkFeature.passMaterial;
-        _originalFeatureActive = blinkFeature.isActive;
+        for (int i = 0; i < _features.Length; i++)
+        {
+            _originalPassMaterials[i]  = _features[i].passMaterial;
+            _originalFeatureActives[i] = _features[i].isActive;
+
+            _features[i].passMaterial = _runtimeMaterial;
+            _features[i].SetActive(true);
+        }
         _hooked = true;
-
-        blinkFeature.passMaterial = _runtimeMaterial;
-        blinkFeature.SetActive(true);
     }
 
     /// Feature 를 원래 상태로 복원.
     /// 복원하지 않으면 에디터에서 플레이할 때마다 Renderer Data 에셋이 수정된 것으로 잡힘.
     private void Unhook()
     {
-        if (!_hooked || blinkFeature == null) return;
+        if (!_hooked || _features == null) return;
 
-        blinkFeature.passMaterial = _originalPassMaterial;
-        blinkFeature.SetActive(_originalFeatureActive);
+        for (int i = 0; i < _features.Length; i++)
+        {
+            if (_features[i] == null) continue;
+            _features[i].passMaterial = _originalPassMaterials[i];
+            _features[i].SetActive(_originalFeatureActives[i]);
+        }
         _hooked = false;
     }
 
