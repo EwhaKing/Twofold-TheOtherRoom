@@ -7,6 +7,7 @@ public class Puzzle18View2D : MonoBehaviour
     [SerializeField] private RectTransform bars;
     [SerializeField] private TMP_Text boardText;
     [SerializeField] private GameObject mirrorPiece;
+    [SerializeField] private GameObject actualMirrorPiece;
 
     [SerializeField] private Color idleColor = new Color32(125, 125, 125, 255);
     [SerializeField] private Color currentColor = Color.white;
@@ -19,6 +20,7 @@ public class Puzzle18View2D : MonoBehaviour
     private Image[] fills;
     private int wrongBar = -1;
     private float wrongUntil;
+    private bool mirrorRevealed;
 
     private void Awake()
     {
@@ -62,6 +64,9 @@ public class Puzzle18View2D : MonoBehaviour
 
         if (mirrorPiece != null)
             mirrorPiece.SetActive(false);
+
+        if (actualMirrorPiece != null)
+            actualMirrorPiece.SetActive(false);
     }
 
     private void Update()
@@ -105,8 +110,9 @@ public class Puzzle18View2D : MonoBehaviour
                 fills[i].color = canClick ? currentColor : idleColor;
         }
 
-        if (mirrorPiece != null && mirrorPiece.activeSelf != solved)
-            mirrorPiece.SetActive(solved);
+        bool showMirrorPixel = solved && !mirrorRevealed;
+        if (mirrorPiece != null && mirrorPiece.activeSelf != showMirrorPixel)
+            mirrorPiece.SetActive(showMirrorPixel);
 
         PuzzleManager manager = PuzzleManager.Instance;
         if (solved && manager != null && !manager.IsSolved(Puzzle18.Id2D))
@@ -135,5 +141,22 @@ public class Puzzle18View2D : MonoBehaviour
         }
 
         p.PressBar(index);
+    }
+
+    public void RevealMirror()
+    {
+        if (!isActiveAndEnabled ||
+            mirrorRevealed ||
+            mirrorPiece == null ||
+            actualMirrorPiece == null ||
+            !puzzle.TryGet(out var p) ||
+            !p.Solved)
+        {
+            return;
+        }
+
+        mirrorRevealed = true;
+        mirrorPiece.SetActive(false);
+        actualMirrorPiece.SetActive(true);
     }
 }
