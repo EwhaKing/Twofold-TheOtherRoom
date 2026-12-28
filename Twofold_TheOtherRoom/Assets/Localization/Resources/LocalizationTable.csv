@@ -1,0 +1,143 @@
+key,ko,en,ja,note,ko_time,en_time,ja_time
+# ===== 공통 버튼 =====,,,,
+ui.common.back,뒤로가기,Back,戻る,
+ui.common.leave,나가기,Leave,退出,
+ui.common.confirm,확인,Confirm,決定,설정창 확인 버튼
+ui.common.yes,예,Yes,はい,
+ui.common.no,아니오,No,いいえ,
+ui.common.reset,초기화,Reset,リセット,CommonCanvas 초기화 버튼
+# ===== 타이틀 / 메뉴 =====,,,,
+ui.title.start,시작하기,Start,スタート,
+ui.title.quit,종료,Quit,終了,
+ui.menu.header,어떤 방식을 원하시나요?,How would you like to play?,プレイ方法を選んでください,
+ui.menu.makeRoom,방 만들기,Create,ルーム作成,
+ui.menu.findRoom,방 들어가기,Join,ルーム参加,
+ui.findRoom.header,Room ID를 입력하세요.,Enter the Room ID.,ルームIDを入力してください。,
+ui.findRoom.enterCode,코드를 입력하세요,Please enter a code,コードを入力してください,FindRoomView 상태 문구
+# ===== 마이크 안내 =====,,,,
+ui.noMic.body,"본 게임은, 자체적으로 <b>음성 기능을 지원하지 않습니다.</b>
+시작하기 전에, <b>외부 음성 기능을 통해 먼저 상대와 연결을 완료해주세요.</b>","This game <b>does not have built-in voice chat.</b>
+Before starting, <b>please connect with your partner using an external voice chat app.</b>","本ゲームには<b>ボイスチャット機能がありません。</b>
+開始する前に、<b>外部のボイスチャットで相手と接続してください。</b>",<b> 태그 유지
+ui.noMic.yes,"네, 완료하였습니다","Yes, we're connected",はい、接続しました,
+ui.noMic.waiting,상대의 확인을 기다리는 중...,Waiting for your partner to confirm...,相手の確認を待っています...,
+# ===== 로비 / 차원 선택 =====,,,,
+ui.lobby.startGame,게임 시작,Start Game,ゲーム開始,
+ui.lobby.waitingPlayer,다른 플레이어를 기다리는 중...,Waiting for another player...,他のプレイヤーを待っています...,
+ui.lobby.returning,돌아오는 중...,Returning...,戻っています...,
+ui.lobby.log.selfJoined,내가 들어왔습니다.,You joined the room.,ルームに入りました。,로비 로그
+ui.lobby.log.joined,{0} 님이 들어왔습니다.,{0} joined the room.,{0}が入室しました。,{0}=Player 1/2
+ui.lobby.log.left,{0}님이 나갔습니다.,{0} left the room.,{0}が退出しました。,{0}=Player 1/2
+ui.modeSelect.header,플레이할 차원을 선택하세요.,Choose the dimension you will play.,プレイする次元を選んでください。,
+ui.modeSelect.note,*다른 플레이어는 자동으로 다른 차원을 플레이합니다.,*The other player will automatically play the other dimension.,※もう一人のプレイヤーは自動的にもう一方の次元をプレイします。,
+ui.modeSelect.confirm,정말 {0}를 선택합니까?,Are you sure you want to choose {0}?,本当に{0}を選びますか？,{0}=2D/3D
+ui.modeSelect.confirmDetail,* 다른 플레이어는 자동으로 {0}가 됩니다.,* The other player will automatically play {0}.,※もう一人のプレイヤーは自動的に{0}になります。,{0}=2D/3D
+ui.waiting.header,방장이 차원을 고르는 중...,The host is choosing a dimension...,ホストが次元を選んでいます...,
+ui.waiting.note,"*방장이 2D 또는 3D를 선택하면, 자동으로 반대 차원을 선택하게 됩니다.","*Once the host chooses 2D or 3D, you will automatically get the other dimension.",※ホストが2Dか3Dを選ぶと、自動的に反対の次元が割り当てられます。,
+# ===== 접속 상태 =====,,,,
+ui.room.codeLength,코드는 {0}자리입니다,The code must be {0} characters,コードは{0}桁です,{0}=자릿수
+ui.room.connecting,접속 중... ({0}),Connecting... ({0}),接続中... ({0}),{0}=방 코드
+ui.room.interrupted,접속이 중단되었습니다,The connection was interrupted,接続が中断されました,
+ui.room.error,접속 오류,Connection error,接続エラー,
+ui.room.notFound,방이 존재하지 않습니다,The room does not exist,ルームが存在しません,
+ui.room.full,방이 가득 찼습니다,The room is full,ルームが満員です,
+ui.room.exists,같은 코드의 방이 이미 있습니다,A room with this code already exists,同じコードのルームがすでにあります,
+ui.room.failed,접속 실패: {0},Failed to join: {0},接続失敗: {0},{0}=오류 이름
+ui.room.connectFailed,연결 실패: {0},Connection failed: {0},接続失敗: {0},{0}=오류 이름
+ui.room.hostLeft,{0}님이 나갔습니다,{0} has left,{0}が退出しました,{0}=Player 1
+# ===== 설정 =====,,,,
+ui.settings.title,설정,Settings,設定,
+ui.settings.graphic,그래픽,Graphics,グラフィック,
+ui.settings.resolution,해상도,Resolution,解像度,
+ui.settings.screenMode,창모드,Display,画面,
+ui.settings.windowed,창 모드,Windowed,ウィンドウ,드롭다운 항목. 공백 빼면 위 '창모드'와 같아서 원문 매칭은 위 줄이 먼저 — 순서 유지
+ui.settings.fullscreen,전체 화면,Fullscreen,フルスクリーン,드롭다운 항목
+ui.settings.sound,사운드,Sound,サウンド,
+ui.settings.master,전체,Master,マスター,
+ui.settings.sfx,효과음,SFX,効果音,
+ui.settings.control,조작,Controls,操作,
+ui.settings.cameraSensitivity,카메라 감도,<nobr>Sensitivity</nobr>,<size=90%>カメラ感度</size>,
+ui.settings.language,언어,Language,言語,
+ui.settings.default,기본값 복원,Default,初期設定,
+# ===== 일시정지 / 종료 =====,,,,
+ui.pause.title,일시정지,Paused,一時停止,
+ui.pause.resume,이어하기,Resume,再開,
+ui.pause.pausedBy,{0}님이 일시정지했습니다.,{0} paused the game.,{0}が一時停止しました。,{0}=Player 1/2
+ui.pause.exitConfirm,정말로 나가시겠습니까?,Are you sure you want to leave?,本当に退出しますか？,
+ui.pause.exitNote,*상대방도 함께 게임에서 나가게 됩니다.,*Your partner will also leave the game.,※相手も一緒にゲームから退出します。,
+ui.pause.peerLeft,"{0}님이 나갔습니다.
+ 5초 뒤 타이틀 화면으로 돌아갑니다.","{0} has left.
+Returning to the title screen in 5 seconds.","{0}が退出しました。
+5秒後にタイトル画面に戻ります。",{0}=Player 1/2
+ui.timeout.clearTime,탈출 시간:,Escape Time:,脱出時間:,
+ui.timeout.thanks,데모를 플레이해주셔서 감사합니다!,Thank you for playing the demo!,デモをプレイしていただきありがとうございます！,
+ui.timeout.lobby,로비,Lobby,ロビー,
+ui.timeout.mainMenu,메인화면,Main Menu,メインメニュー,
+# ===== 조작 설명 =====,,,,
+ui.interact.interact,상호작용,Interact,調べる,3D 화면 E키 안내
+ui.interact.hold,길게 누르기,Hold,長押し,3D 화면 마우스 안내
+ui.control.click,- 클릭,- Click,- クリック,
+ui.control.rotate,- 회전,- Rotate,- 回転,
+ui.control.move,- 이동,- Move,- 移動,
+ui.control.run,- 달리기,- Run,- ダッシュ,
+ui.control.interact,- 상호작용,- Interact,- 調べる,
+ui.control.objectMove,- 물체 이동,- Move Object,- 物を動かす,
+ui.control.objectRotate,- 물체 회전,- Rotate Object,- 物を回す,
+ui.control.input,- 입력,- Input,- 入力,3D-11
+ui.control.decide,- 결정,- Confirm,- 決定,3D-11
+ui.control.resetButton,- 리셋 버튼 클릭,- Click the Reset Button,- リセットボタンをクリック,3D-11
+ui.control.resetButtonShort,-리셋 버튼,- Reset Button,- リセットボタン,3D-11 스크립트 기본값
+ui.control.discMove,- 원판 움직이기,- Move the Disc,- 円盤を動かす,3D-6
+ui.control.discClick,- 원판 클릭,- Click the Disc,- 円盤をクリック,3D-6
+ui.control.arrowClick,- 좌우버튼 클릭,- Click the Left/Right Buttons,- 左右ボタンをクリック,3D-6
+ui.control.frameOpen,- 액자 열기,- Open the Frame,- 額縁を開く,3D-7
+ui.control.plugDrag,"- 플러그 끌기, 뽑기",- Drag / Unplug,- プラグを引く・抜く,3D-7
+ui.control.plugInsert,- 플러그 꽂기,- Plug In,- プラグを差す,3D-7
+ui.control.plugRotate,- 플러그 회전,- Rotate the Plug,- プラグを回す,3D-7
+ui.control.knife,- 나이프 선택,- Select the Knife,- ナイフを選ぶ,3D-8
+# ===== 인트로 =====,,,,
+intro.skip,건너뛰기,Skip,スキップ,
+intro.waiting,상대 대기 중…,Waiting for partner…,相手を待っています…,
+intro.narration.01,Twofold에 오신 것을 환영합니다.,Welcome to Twofold.,Twofoldへようこそ。,,0.20,0.20,0.20
+intro.narration.02,"지금, 두 사람은 서로 다른 차원에 존재하고 있습니다.","Right now, the two of you exist in separate dimensions.",今、二人はそれぞれ異なる次元に存在しています。,,3.45,3.45,3.45
+intro.narration.03,각자의 세계에 흩어진 거울 조각을 모아 거울을 완성해야 합니다.,Each of you must gather the mirror fragments scattered throughout your dimension and restore your mirror.,それぞれの世界に散らばった鏡の欠片を集め、鏡を完成させなければなりません。,,8.10,8.10,8.10
+intro.narration.04,"하지만 조각을 찾을 단서는 언제나 다른 차원에 존재합니다.","However, the clues you need will always lie in the other dimension.",しかし、欠片を見つける手がかりは常にもう一方の次元にあります。,,14.15,14.15,14.15
+intro.narration.05,주어진 시간은 단 15분.,You have only 15 minutes.,与えられた時間は15分。,,19.58,19.58,19.58
+intro.narration.06,기억하십시오. 두 개의 거울을 완성하는 열쇠는 서로 다른 두 차원의 협력입니다.,Remember. The key to restoring both mirrors lies in cooperation across dimensions.,覚えてください。二つの鏡を完成させる鍵は、二人の協力です。,,23.35,23.35,23.35
+intro.narration.07,행운을 빕니다.,Good luck.,幸運を祈ります。,,31.00,31.00,31.00
+# ===== 알림 자막 =====,,,,
+notice.mirror.obtain,거울을 얻었다. 거울 프레임에 맞춰보자,I got a mirror piece. Let's fit it into the mirror frame.,鏡を手に入れた。鏡のフレームにはめてみよう,
+notice.viewOnly,보는 용도인 것 같다,It seems to be just for looking at.,見るためのもののようだ,
+notice.notOpenYet,아직 열리지 않는 것 같다,It doesn't seem to open yet.,まだ開かないようだ,
+notice.notWorking,이것은 작동하지 않는 것 같다,This doesn't seem to work.,これは動かないようだ,
+notice.alreadySolved,이미 푼 퍼즐이다,I've already solved this puzzle.,もう解いたパズルだ,
+notice.mirror.complete,거울이 완성되었다. 상대도 완성했는지 확인해보자.,The mirror is complete. Let's see if my partner has finished theirs.,鏡が完成した。相手も完成したか確かめてみよう。,
+notice.mirror.bothComplete,상대도 거울을 완성했다. 거울을 확인해보자.,My partner has completed their mirror too. Let's check the mirror.,相手も鏡を完成させた。鏡を確かめてみよう。,
+notice.mirror.peerWait,상대가 거울을 확인하기를 기다리는 중…,Waiting for your partner to check the mirror…,相手が鏡を確かめるのを待っています…,
+notice.demoThanks,데모를 플레이해주셔서 감사합니다.,Thank you for playing the demo.,デモをプレイしていただきありがとうございます。,
+# ===== 퍼즐 1~11 =====,,,,
+puzzle.2d2.memo,"그림자를 사용하여,
+1번째는 가장 작은 네모
+2번째는 3번째 네모
+3번째는 가장 큰 네모
+4번째는 2번째 네모
+로 만들어라","Using the shadows, make
+the 1st the smallest square
+the 2nd the 3rd square
+the 3rd the largest square
+the 4th the 2nd square","影を使って、
+1番目は一番小さい四角
+2番目は3番目の四角
+3番目は一番大きい四角
+4番目は2番目の四角
+にしなさい",2D-2 메모
+puzzle.2d6.memo,모양을 맞춰라,Match the shapes,形を合わせろ,2D-6 메모
+puzzle.2d7.memo,현재 시간은?,What time is it now?,今の時刻は？,2D-7 메모
+puzzle.2d11.clear,3D 거울 획득 확인,3D mirror obtained,3Dの鏡 獲得確認,2D-11 전광판. TMP 태그는 코드에서 붙임
+puzzle.2d11.retry,다시 입력하세요,Try again,もう一度入力してください,2D-11 전광판
+puzzle.3d11.input,상대를 통해 알파벳 3자리를 입력하세요,Enter the 3 letters your partner tells you,相手から聞いたアルファベット3文字を入力してください,3D-11 안내판
+puzzle.3d11.memorize,3초 안에 도형을 기억해서 상대에게 알려주세요.,Memorize the shapes within 3 seconds and tell your partner.,3秒以内に図形を覚えて相手に伝えてください。,3D-11 안내판
+puzzle.3d11.enter,상대가 알려준 알파벳을 순서대로 입력하세요.,Enter the letters your partner told you in order.,相手が教えてくれたアルファベットを順番に入力してください。,3D-11 안내판
+puzzle.3d11.stage,{0}단계,Stage {0},ステージ{0},{0}=단계 번호
+puzzle.3d11.correct,정답입니다.,Correct!,正解です。,
+puzzle.3d11.wrong,정답이 아닙니다.,That's not correct.,不正解です。,

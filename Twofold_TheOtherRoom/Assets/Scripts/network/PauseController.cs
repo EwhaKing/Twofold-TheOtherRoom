@@ -70,7 +70,7 @@ public class PauseController : MonoBehaviour
         if (pause)
         {
             bool pausedByHost = gs.PausedBy == gs.Object.StateAuthority;
-            headerText.text = pausedByHost ? $"{PlayerNames.Host}님이 일시정지했습니다." : $"{PlayerNames.Guest}님이 일시정지했습니다.";
+            headerText.text = Localization.Get("ui.pause.pausedBy", pausedByHost ? PlayerNames.Host : PlayerNames.Guest);
             resumeButton.interactable = gs.PausedBy == RoomService.Instance.Runner.LocalPlayer;
         }
         // 설정창/확인창은 Panel_Pause 형제라 같이 안 꺼짐. 상대가 재개해도 남지 않게
@@ -180,7 +180,7 @@ public class PauseController : MonoBehaviour
 
     IEnumerator LeaveNoticeRoutine(string nickname)
     {
-        noticeText.text = $"{nickname}님이 나갔습니다.\n 5초 뒤 타이틀 화면으로 돌아갑니다.";
+        noticeText.text = Localization.Get("ui.pause.peerLeft", nickname);
         noticePanel.SetActive(true);
         playerControlLock.Lock(this, null);
 

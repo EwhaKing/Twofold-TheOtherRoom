@@ -5,7 +5,8 @@ public class Timer : MonoBehaviour
 {
     [SerializeField] TMP_Text timeText;
 
-    [SerializeField] private AudioClip fiveMinuteNarration;
+    [Tooltip("5분 남음 음성. 0 한국어, 1 영어, 2 일본어 (Language enum 순서)")]
+    [SerializeField] private AudioClip[] fiveMinuteNarration;
 
     private int _lastTime = -1; // 값 다를 때만 UI 반영하도록.
     private bool _fiveMinutePlayed = false;
@@ -39,12 +40,15 @@ public class Timer : MonoBehaviour
         {
             _fiveMinutePlayed = true;
 
+            AudioClip clip = fiveMinuteNarration[(int)Localization.Current];
+            if (clip == null) clip = fiveMinuteNarration[0];   // 비어 있으면 한국어
+
             if (SoundManager.Instance != null &&
                 SoundManager.Instance.NarrationSource != null &&
-                fiveMinuteNarration != null)
+                clip != null)
             {
                 AudioSource source = SoundManager.Instance.NarrationSource;
-                source.clip = fiveMinuteNarration;
+                source.clip = clip;
                 source.Play();
             }
         }

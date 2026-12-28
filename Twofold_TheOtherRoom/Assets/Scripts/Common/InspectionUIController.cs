@@ -293,7 +293,8 @@ public sealed class InspectionUIController : MonoBehaviour
         {
             if (child.TryGetComponent(out TMP_Text label))
             {
-                label.text = text;
+                // 조작 설명은 전부 여기를 거침. 인스펙터의 한국어 원문 또는 키를 현재 언어로
+                label.text = Localization.Translate(text);
                 return;
             }
         }

@@ -80,7 +80,7 @@ public class FindRoomView : ScreenView
         if (string.IsNullOrEmpty(code))
         {
             if (status != null)
-                status.Show("코드를 입력하세요");
+                status.Show(Localization.Get("ui.findRoom.enterCode"));
             return;
         }
         // 자릿수 검증은 JoinRoom이 하고 StatusChanged로 알려줌

@@ -116,7 +116,7 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
         code = (code ?? string.Empty).Trim().ToUpperInvariant();
         if (!IsValidCode(code))
         {
-            StatusChanged?.Invoke($"코드는 {CodeLength}자리입니다", true);
+            StatusChanged?.Invoke(Localization.Get("ui.room.codeLength", CodeLength), true);
             return;
         }
         _ = StartRoomAsync(code, allowCreate: false);
@@ -151,7 +151,7 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
     async Task StartRoomAsync(string code, bool allowCreate)
     {
         _connecting = true;
-        StatusChanged?.Invoke($"접속 중... ({code})", true);
+        StatusChanged?.Invoke(Localization.Get("ui.room.connecting", code), true);
 
         // 던져놓고 기다리지 않는 Task라 try/catch 문 필요
         try
@@ -186,7 +186,7 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
 
                 code = GenerateCode();
                 Debug.LogWarning($"[Room] 코드 충돌 — 새 코드로 재시도: {code}");
-                StatusChanged?.Invoke($"접속 중... ({code})", true);
+                StatusChanged?.Invoke(Localization.Get("ui.room.connecting", code), true);
 
                 // 직전 시도로 러너가 정리됐을 수 있어 다시 확보
                 runner = GetOrCreateRunner();
@@ -207,7 +207,7 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
             if (!runner.IsRunning)
             {
                 Debug.LogWarning("[Room] StartGame은 성공했으나 러너가 이미 정지 상태");
-                StatusChanged?.Invoke("접속이 중단되었습니다", false);
+                StatusChanged?.Invoke(Localization.Get("ui.room.interrupted"), false);
                 return;
             }
 
@@ -228,7 +228,7 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
         catch (Exception e)
         {
             Debug.LogException(e);
-            StatusChanged?.Invoke("접속 오류", false);
+            StatusChanged?.Invoke(Localization.Get("ui.room.error"), false);
         }
         finally
         {
@@ -264,10 +264,10 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
     {
         switch (reason)
         {
-            case ShutdownReason.GameNotFound:        return "방이 존재하지 않습니다";
-            case ShutdownReason.GameIsFull:          return "방이 가득 찼습니다";
-            case ShutdownReason.GameIdAlreadyExists: return "같은 코드의 방이 이미 있습니다";
-            default:                                 return $"접속 실패: {reason}";
+            case ShutdownReason.GameNotFound:        return Localization.Get("ui.room.notFound");
+            case ShutdownReason.GameIsFull:          return Localization.Get("ui.room.full");
+            case ShutdownReason.GameIdAlreadyExists: return Localization.Get("ui.room.exists");
+            default:                                 return Localization.Get("ui.room.failed", reason);
         }
     }
 
@@ -296,8 +296,9 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
     public void OnPlayerJoined(NetworkRunner runner, PlayerRef player)
     {
         if (!_inRoom) return;
-        string who = player == runner.LocalPlayer ? "내가" : $"{PlayerNames.Guest} 님이";
-        LogLine?.Invoke($"{who} 들어왔습니다.");
+        LogLine?.Invoke(player == runner.LocalPlayer
+            ? Localization.Get("ui.lobby.log.selfJoined")
+            : Localization.Get("ui.lobby.log.joined", PlayerNames.Guest));
     }
 
     public void OnPlayerLeft(NetworkRunner runner, PlayerRef player)
@@ -307,19 +308,19 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
 
         if (player == _hostRef) // 방장이 나감 → 남은 사람도 메뉴 화면으로
         {
-            LogLine?.Invoke($"{PlayerNames.Host}님이 나갔습니다.");
+            LogLine?.Invoke(Localization.Get("ui.lobby.log.left", PlayerNames.Host));
             if (isPlaying) // 플레이 중 나간 경우
             {
                 PeerLeftDuringGamePlay?.Invoke(PlayerNames.Host);
                 return;
             }
-            StatusChanged?.Invoke($"{PlayerNames.Host}님이 나갔습니다", false);
+            StatusChanged?.Invoke(Localization.Get("ui.room.hostLeft", PlayerNames.Host), false);
             Leave();
             return;
         }
 
         // 게스트가 나감 → 방장은 로비로 돌아감. 게임 중이면 빈자리만 표시
-        LogLine?.Invoke($"{PlayerNames.Guest}님이 나갔습니다.");
+        LogLine?.Invoke(Localization.Get("ui.lobby.log.left", PlayerNames.Guest));
         GameSession.Instance?.HandleGuestLeft();
         if (isPlaying) // 플레이 중 나간 경우
             PeerLeftDuringGamePlay?.Invoke(PlayerNames.Guest);
@@ -334,7 +335,7 @@ public class RoomService : MonoBehaviour, INetworkRunnerCallbacks
     public void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason)
     {
         HandleLeftRoom();
-        StatusChanged?.Invoke($"연결 실패: {reason}", false);   // RoomLeft 뒤에 쏴야 남음
+        StatusChanged?.Invoke(Localization.Get("ui.room.connectFailed", reason), false);   // RoomLeft 뒤에 쏴야 남음
     }
 
     public void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason)
