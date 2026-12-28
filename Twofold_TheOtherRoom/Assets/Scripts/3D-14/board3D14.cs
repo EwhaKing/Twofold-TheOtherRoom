@@ -20,6 +20,12 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
     // shelf와 같은 만큼 따라 움직이는 오브젝트
     [SerializeField] private Transform[] shelfFollowers;
 
+    [Header("Inspection Camera")]
+    [SerializeField] private InspectionCameraRig cameraRig;
+
+    // 이 퍼즐의 보기 카메라 rig
+    public InspectionCameraRig CameraRig => cameraRig;
+
     private bool shelfMoved = false;
     private Transform[] followerParents;
     private RigidbodyInterpolation[] followerInterpolations;
@@ -37,8 +43,8 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
         if (InspectionUIController.Instance != null)
             InspectionUIController.Instance.Hide(this);
 
-        if (InspectionCameraRig.Instance != null)
-            InspectionCameraRig.Instance.ExitView();
+        if (cameraRig != null)
+            cameraRig.ExitView();
 
         // 해결 후 재진입 차단
         if (_isSolved && TryGetComponent(out Collider interactCollider))
@@ -49,10 +55,10 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
     {
         if (_isSolved) return;
 
-        if (InspectionCameraRig.Instance == null)
+        if (cameraRig == null)
         {
             Debug.LogWarning(
-                "[board3D14] InspectionCameraRig가 없습니다."
+                "[board3D14] InspectionCameraRig가 연결되지 않았습니다."
             );
 
             return;
@@ -61,7 +67,7 @@ public class board3D14 : MonoBehaviour, IInteractable, ICloseInspection
         if (InspectionUIController.Instance != null)
             InspectionUIController.Instance.Show(this);
 
-        InspectionCameraRig.Instance.StartView();
+        cameraRig.StartView();
     }
 
     public bool CanMoveToPosition(

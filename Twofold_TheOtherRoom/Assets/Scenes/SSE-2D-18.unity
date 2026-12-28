@@ -362,6 +362,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 786406597162894117, guid: 175f400099910f74899f5a9d642332a0, type: 3}
+      propertyPath: 'spawnPrefabs.Array.data[0]'
+      value: 
+      objectReference: {fileID: -6269882123134437622, guid: 65d4c97b7048423e8c439f90cda81e4c, type: 3}
+    - target: {fileID: 786406597162894117, guid: 175f400099910f74899f5a9d642332a0, type: 3}
       propertyPath: 'spawnPrefabs.Array.data[0].RawGuidValue.Array.data[0]'
       value: 4486227826764797029
       objectReference: {fileID: 0}
@@ -421,6 +425,16 @@ PrefabInstance:
 --- !u!224 &647838287 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6315485525412237663, guid: 445e7f9c2c8ce1b4ab24b86bc42a2596, type: 3}
+  m_PrefabInstance: {fileID: 7589184385407605406}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &923783706 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3839759641693486696, guid: 445e7f9c2c8ce1b4ab24b86bc42a2596, type: 3}
+  m_PrefabInstance: {fileID: 7589184385407605406}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1318703343 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7645209181217946792, guid: 445e7f9c2c8ce1b4ab24b86bc42a2596, type: 3}
   m_PrefabInstance: {fileID: 7589184385407605406}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1595726313
@@ -727,6 +741,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7615775915112387608, guid: 445e7f9c2c8ce1b4ab24b86bc42a2596, type: 3}
+      propertyPath: mirrorPiece
+      value: 
+      objectReference: {fileID: 1318703343}
+    - target: {fileID: 7615775915112387608, guid: 445e7f9c2c8ce1b4ab24b86bc42a2596, type: 3}
+      propertyPath: actualMirrorPiece
+      value: 
+      objectReference: {fileID: 923783706}
     - target: {fileID: 8789839941465540171, guid: 445e7f9c2c8ce1b4ab24b86bc42a2596, type: 3}
       propertyPath: m_Name
       value: 2D-18

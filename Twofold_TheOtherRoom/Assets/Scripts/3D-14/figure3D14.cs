@@ -75,16 +75,22 @@ public class figure3D14 : MonoBehaviour, IMouseHoldable
         if (Input.GetMouseButtonUp(0)) ReleaseFigure();
     }
 
+    private InspectionCameraRig GetCameraRig()
+    {
+        return board != null ? board.CameraRig : null;
+    }
+
     private Camera GetInspectionCamera()
     {
-        if (InspectionCameraRig.Instance == null) return null;
+        InspectionCameraRig rig = GetCameraRig();
+        if (rig == null) return null;
 
-        return InspectionCameraRig.Instance.ViewCamera;
+        return rig.ViewCamera;
     }
 
     private bool CanDragNow()
     {
-        InspectionCameraRig rig = InspectionCameraRig.Instance;
+        InspectionCameraRig rig = GetCameraRig();
 
         if (board != null && board.IsSolved) return false;
         if (insertRoutine != null) return false;

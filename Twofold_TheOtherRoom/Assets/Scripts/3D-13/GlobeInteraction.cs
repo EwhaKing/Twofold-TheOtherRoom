@@ -106,6 +106,10 @@ public class GlobeInteraction : MonoBehaviour, IInteractable, ICloseInspection
 
         cleared = true;
 
+        // 보기 밖 클리어. 2D 쪽이 나중에 맞춘 경우
+        if (cameraRig == null || !cameraRig.IsViewing)
+            SetCollidersForViewing(false);
+
         if (PuzzleManager.Instance != null)
         {
             PuzzleManager.Instance.ReportSolved(
@@ -168,9 +172,10 @@ public class GlobeInteraction : MonoBehaviour, IInteractable, ICloseInspection
     }
 
 
+    /// 클리어 후 E 상호작용 콜라이더는 계속 꺼 둠. 재진입 차단
     private void SetCollidersForViewing(bool viewing)
     {
-        if (interactCollider != null) interactCollider.enabled = !viewing;
+        if (interactCollider != null) interactCollider.enabled = !viewing && !cleared;
         if (clickCollider != null) clickCollider.enabled = viewing;
     }
 

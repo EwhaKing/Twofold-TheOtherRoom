@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>UI 표기 언어</summary>
+/// <summary>UI 표기 언어. 순서 = PlayerPrefs 저장값 = LocalizationTable.csv 열 순서 (ko, en, ja)</summary>
 public enum Language
 {
     Korean,
+    English,
+    Japanese,
 }
 
 /// <summary>설정 한 세트. 패널이 복사해 쓰는 임시값의 단위</summary>
@@ -175,12 +177,15 @@ public static class GameSettings
     public static string LabelOf(Vector2Int size) => $"{size.x} x {size.y}";
 
     public static string LabelOf(FullScreenMode mode) =>
-        mode == FullScreenMode.Windowed ? "창 모드" : "전체 화면";
+        Localization.Get(mode == FullScreenMode.Windowed ? "ui.settings.windowed" : "ui.settings.fullscreen");
 
+    // 언어 이름은 번역하지 않음 — 못 읽는 언어로 바꿔도 돌아올 수 있게
     public static string LabelOf(Language language) => language switch
     {
-        Language.Korean => "한국어",
-        _               => language.ToString(),
+        Language.Korean   => "한국어",
+        Language.English  => "English",
+        Language.Japanese => "日本語",
+        _                 => language.ToString(),
     };
 
     #endregion
