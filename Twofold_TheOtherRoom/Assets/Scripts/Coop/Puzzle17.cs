@@ -84,13 +84,27 @@ public class Puzzle17 : CoopPuzzle
 
     /// <summary>
     /// 제한시간이 끝났는데
-    /// 아직 배관 연결에 성공하지 못한 상태
+    /// 아직 배관 연결에 성공하지 못한 상태 그리고 초기화
     /// </summary>
     public bool Failed =>
         Started &&
         !Solved &&
         WaterFill <= 0f;
 
+    public override void FixedUpdateNetwork()
+    {
+        base.FixedUpdateNetwork();
+
+        if (!Object.HasStateAuthority) return;
+
+        if (Failed)
+        {
+            Debug.Log("timeout");
+
+            Activated = false;
+            StartTick = 0;
+        }
+    }
 
     /// <summary>
     /// 공유 상태가 변경되었을 때 사용하는 이벤트
