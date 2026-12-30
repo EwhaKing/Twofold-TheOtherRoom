@@ -44,7 +44,7 @@ public class GameSession : NetworkBehaviour
     [Networked] public bool P1Loaded { get; set; }
     [Networked] public bool P2Loaded { get; set; }
     [Networked] public int StartedTick { get; set; }
-    public const float TotalSeconds = 15f * 60f;
+    public const float TotalSeconds = 10f * 60f;
 
     // 인트로 길이. 실제 연출 소요와 무관한 고정 예산
     public const float Stage1IntroSeconds = 40f;
