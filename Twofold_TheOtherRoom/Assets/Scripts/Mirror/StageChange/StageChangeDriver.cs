@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 전환 연출을 구동하고 완료를 서버에 보고. 게임플레이 씬마다 하나.
-/// 양쪽이 거울을 클릭해 BothStageReady가 되면 같은 프레임에 재생이 시작.
+/// 양쪽이 거울을 클릭해 BothCutsceneRequested가 되면 같은 프레임에 재생이 시작.
 /// </summary>
 public class StageChangeDriver : MonoBehaviour
 {
@@ -65,7 +65,7 @@ public class StageChangeDriver : MonoBehaviour
 
         if (!started)
         {
-            if (!session.BothStageReady) return;
+            if (!session.BothCutsceneRequested) return;
 
             // timeScale 0 Play 시 UI만 꺼지고 연출 시작 못함. 재개 후 양쪽이 같이 시작
             if (session.IsPaused) return;
@@ -105,6 +105,6 @@ public class StageChangeDriver : MonoBehaviour
         RoomService room = RoomService.Instance;
         if (room == null) return;
 
-        GameSession.Instance?.RpcReportStageDone(room.IsHost);
+        GameSession.Instance?.RpcReportCutsceneFinished(room.IsHost);
     }
 }

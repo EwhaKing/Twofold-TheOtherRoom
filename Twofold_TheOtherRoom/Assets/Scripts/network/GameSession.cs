@@ -103,14 +103,14 @@ public class GameSession : NetworkBehaviour
     /// 양쪽 클리어 시각. 0이면 아직. 이 값이 잡히면 타이머가 여기서 멈춤
     [Networked] public int ClearedTick { get; set; }
     
-    // 스테이지 관리 - 스테이지 이동
+    // 스테이지 관리 - 전환 컷씬. Requested = 시작 요청, Finished = 암전까지 끝남
     [Networked] public int Stage { get; set; }
-    [Networked] public bool P1StageReady { get; set; }
-    [Networked] public bool P2StageReady { get; set; }
-    [Networked] public bool P1StageDone { get; set; }
-    [Networked] public bool P2StageDone { get; set; }
-    public bool BothStageReady => P1StageReady && P2StageReady;
-    public bool HasRequestedStageChange(bool isHost) => isHost ? P1StageReady : P2StageReady;
+    [Networked] public bool P1CutsceneRequested { get; set; }
+    [Networked] public bool P2CutsceneRequested { get; set; }
+    [Networked] public bool P1CutsceneFinished { get; set; }
+    [Networked] public bool P2CutsceneFinished { get; set; }
+    public bool BothCutsceneRequested => P1CutsceneRequested && P2CutsceneRequested;
+    public bool HasRequestedCutscene(bool isHost) => isHost ? P1CutsceneRequested : P2CutsceneRequested;
 
     // 스테이지 관리 - 종료 후 로비 복귀
     [Networked] public bool P1ReturnLobby { get; set; }
@@ -288,10 +288,10 @@ public class GameSession : NetworkBehaviour
         BasementPuzzleMask = 0;
         P1Cleared = false;
         P2Cleared = false;
-        P1StageReady = false;
-        P2StageReady = false;
-        P1StageDone = false;
-        P2StageDone = false;
+        P1CutsceneRequested = false;
+        P2CutsceneRequested = false;
+        P1CutsceneFinished = false;
+        P2CutsceneFinished = false;
         P1ReturnLobby = false;
         P2ReturnLobby = false;
         ClearedTick = 0;
@@ -331,24 +331,24 @@ public class GameSession : NetworkBehaviour
         if (BothCleared && ClearedTick == 0) ClearedTick = Runner.Tick;
     }
 
-    // 스테이지 전환 연출 요청 RPC
+    // 전환 컷씬 시작 요청 RPC
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RpcRequestStageChange(bool isHost)
+    public void RpcRequestCutscene(bool isHost)
     {
         if(!BothCleared) return;
-        if(isHost) P1StageReady = true;
-        else P2StageReady = true;
+        if(isHost) P1CutsceneRequested = true;
+        else P2CutsceneRequested = true;
     }
 
-    // 스테이지 전환 연출 완료 보고 RPC
+    // 전환 컷씬 종료 보고 RPC
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RpcReportStageDone(bool isHost)
+    public void RpcReportCutsceneFinished(bool isHost)
     {
-        if(!BothStageReady) return;
-        if(isHost) P1StageDone = true;
-        else P2StageDone = true;
+        if(!BothCutsceneRequested) return;
+        if(isHost) P1CutsceneFinished = true;
+        else P2CutsceneFinished = true;
 
-        if(P1StageDone && P2StageDone) AdvanceStage();
+        if(P1CutsceneFinished && P2CutsceneFinished) AdvanceStage();
     }
 
     private void AdvanceStage()
