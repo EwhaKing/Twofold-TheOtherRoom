@@ -30,6 +30,12 @@ public class GameFlow : MonoBehaviour
     [Tooltip("모드1-일반 / 모드2-방장 이 로드. Build Settings에 등록되어 있어야 함.")]
     [SerializeField] string sceneB = "3D";
 
+    [Header("탈출 실패 씬 (스테이지 1 뒤)")]
+    [Tooltip("스테이지 1에서 sceneA(2D)를 받은 사람이 로드. 역할 유지")]
+    [SerializeField] string escape1A = "2D_escape";
+    [Tooltip("스테이지 1에서 sceneB(3D)를 받은 사람이 로드. 역할 유지")]
+    [SerializeField] string escape1B = "3D_escape";
+
     [Header("스테이지 2 씬")]
     [Tooltip("스테이지 1에서 sceneA(2D)를 받은 사람이 로드.")]
     [SerializeField] string stage2A = "3D_2stage";
@@ -45,8 +51,8 @@ public class GameFlow : MonoBehaviour
     // Phase가 여러 번 감지돼도 씬은 한 번만 로드
     bool _gameplayStarted;
 
-    // 지금 올라가 있는 씬의 스테이지. 0이면 아직 없음
-    int _loadedStage;
+    // 지금 올라가 있는 씬의 구간. None이면 아직 없음
+    GameStage _loadedStage;
 
     // 게임플레이 종료 횟수. 로드 도중 종료 판정용
     int _exitCount;
@@ -152,7 +158,7 @@ public class GameFlow : MonoBehaviour
     void OnRoomJoined()
     {
         _gameplayStarted = false;
-        _loadedStage = 0;
+        _loadedStage = GameStage.None;
         Show(ScreenId.Lobby);
     }
 
@@ -187,7 +193,7 @@ public class GameFlow : MonoBehaviour
     {
         bool wasPlaying = _gameplayStarted;
         _gameplayStarted = false;
-        _loadedStage = 0;
+        _loadedStage = GameStage.None;
 
         if (!wasPlaying) return;
 
@@ -252,8 +258,9 @@ public class GameFlow : MonoBehaviour
         if (_gameplayStarted) return;
         _gameplayStarted = true;
 
-        // Stage가 아직 0인 스냅샷으로 읽힐 수 있음
-        int stage = GameSession.Instance != null ? Mathf.Max(1, GameSession.Instance.Stage) : 1;
+        // Stage가 아직 None인 스냅샷으로 읽힐 수 있음
+        GameStage stage = GameSession.Instance != null ? GameSession.Instance.Stage : GameStage.None;
+        if (stage == GameStage.None) stage = GameStage.Stage1;
 
         Show(ScreenId.None);
         LoadStage(stage, mode, replaceCurrent: false);
@@ -262,7 +269,7 @@ public class GameFlow : MonoBehaviour
     // ---------- Stage ----------
 
     /// <summary>GameSession의 Stage가 오르는 순간 호출. 지금 씬을 내리고 다음 스테이지 씬 올림.</summary>
-    public void BeginStage(int stage)
+    public void BeginStage(GameStage stage)
     {
         if (!_gameplayStarted) return;      // 첫 씬은 Phase 쪽이 올림
         if (_loadedStage == stage) return;  // 같은 값이 다시 감지됨
@@ -274,15 +281,22 @@ public class GameFlow : MonoBehaviour
 
     /// 두 진입점이 공유하는 실제 로드. 언제 올릴지는 호출자가 정함
     /// <param name="replaceCurrent">지금 올라가 있는 씬을 내리고 올릴지. 첫 로드면 false</param>
-    void LoadStage(int stage, int mode, bool replaceCurrent)
+    void LoadStage(GameStage stage, int mode, bool replaceCurrent)
     {
         var room = RoomService.Instance;
         if (room == null || !room.IsInRoom) return;
 
+        string next = SceneFor(stage, room.IsHost, mode);
+        if (string.IsNullOrEmpty(next))
+        {
+            Debug.LogError($"[Flow] {stage} 구간의 씬이 지정되지 않음", this);
+            return;
+        }
+
         string previous = replaceCurrent ? _loadedGamePlayScene : null;
 
         _loadedStage = stage;
-        _loadedGamePlayScene = SceneFor(stage, room.IsHost, mode);
+        _loadedGamePlayScene = next;
 
         Debug.Log($"[Flow] {(replaceCurrent ? "스테이지 전환" : "게임 시작")} — " +
                   $"mode: {mode}, host: {room.IsHost}, stage: {stage}, " +
@@ -291,16 +305,21 @@ public class GameFlow : MonoBehaviour
         StartCoroutine(LoadAndReport(room.IsHost, _loadedGamePlayScene, previous));
     }
 
-    /// 이 클라이언트가 이번 스테이지에 받을 씬 이름.
-    string SceneFor(int stage, bool isHost, int mode)
+    /// 이 클라이언트가 이번 구간에 받을 씬 이름. 아직 씬이 없는 구간은 null
+    string SceneFor(GameStage stage, bool isHost, int mode)
     {
         bool isMode1 = mode == 0;
 
         // 모드1-방장이 A, 일반이 B. 모드2는 반대로
         bool takesA = isHost == isMode1;
 
-        if (stage >= 2) return takesA ? stage2A : stage2B;
-        return takesA ? sceneA : sceneB;
+        switch (stage)
+        {
+            case GameStage.Stage1:  return takesA ? sceneA : sceneB;
+            case GameStage.Escape1: return takesA ? escape1A : escape1B;
+            case GameStage.Stage2:  return takesA ? stage2A : stage2B;
+            default:                return null;   // TODO: Escape2 · Ending
+        }
     }
 
     /// 로드 보고 전에 흘려보낼 프레임 수. 인트로 첫 렌더의 셰이더 · 렌더 그래프 컴파일용

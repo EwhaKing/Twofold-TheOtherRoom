@@ -10,6 +10,17 @@ public enum RoomPhase
     Playing = 3,      // 게임플레이 씬 로드됨
 }
 
+/// <summary>게임 진행 구간. 순서대로 진행, 구간마다 씬 교체</summary>
+public enum GameStage
+{
+    None    = 0,   // 시작 전
+    Stage1  = 1,
+    Escape1 = 2,   // 탈출 실패 방
+    Stage2  = 3,   // 2D/3D 역할 교체
+    Escape2 = 4,   // 타임어택 탈출 방
+    Ending  = 5,
+}
+
 /// <summary>인트로 진행 단계. 시계로만 판정.</summary>
 public enum IntroPhase
 {
@@ -48,10 +59,10 @@ public class GameSession : NetworkBehaviour
 
     // 인트로 길이. 실제 연출 소요와 무관한 고정 예산
     public const float Stage1IntroSeconds = 40f;
-    public const float Stage2IntroSeconds = 12f;
+    public const float BlinkIntroSeconds = 7f;   // 나레이션 없이 눈뜨기만
 
-    /// 이번 스테이지의 인트로 예산
-    public float IntroSeconds => Stage >= 2 ? Stage2IntroSeconds : Stage1IntroSeconds;
+    /// 이번 구간의 인트로 예산. 나레이션은 Stage1만
+    public float IntroSeconds => Stage <= GameStage.Stage1 ? Stage1IntroSeconds : BlinkIntroSeconds;
 
     /// 로딩 완료 후 흐른 시간. 인트로 포함
     public float SinceStartSeconds // Timer가 부를 때마다 로컬마다 지난 시간 계산해서 보내줌
@@ -104,7 +115,7 @@ public class GameSession : NetworkBehaviour
     [Networked] public int ClearedTick { get; set; }
     
     // 스테이지 관리 - 전환 컷씬. Requested = 시작 요청, Finished = 암전까지 끝남
-    [Networked] public int Stage { get; set; }
+    [Networked] public GameStage Stage { get; set; }
     [Networked] public bool P1CutsceneRequested { get; set; }
     [Networked] public bool P2CutsceneRequested { get; set; }
     [Networked] public bool P1CutsceneFinished { get; set; }
@@ -205,7 +216,7 @@ public class GameSession : NetworkBehaviour
     {
         if (!Object.HasStateAuthority) return;
         ResetStageState();
-        Stage = 1;
+        Stage = GameStage.Stage1;
         Mode  = mode;
         Phase = RoomPhase.Playing;
     }
