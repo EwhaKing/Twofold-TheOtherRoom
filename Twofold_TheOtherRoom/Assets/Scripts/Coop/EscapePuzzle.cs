@@ -30,6 +30,9 @@ public class EscapePuzzle : CoopPuzzle
     [Tooltip("양쪽 스위치를 동시에 누른 것으로 볼 간격(초). 누른 스위치가 켜져 있는 시간")]
     [SerializeField, Min(0.1f)] private float switchWindowSeconds = 1f;
 
+    [Tooltip("오답 표시 시간(초)")]
+    [SerializeField, Min(0.1f)] private float wrongShowSeconds = 2.5f;
+
     [Tooltip("단독 씬 테스트용 회차. GameSession이 있으면 무시")]
     [SerializeField, Min(0)] private int debugRound = 0;
 
@@ -42,6 +45,9 @@ public class EscapePuzzle : CoopPuzzle
 
     /// <summary>통과한 단계 수. 0~3. 3이면 문 전부 열림, 스위치 가능</summary>
     [Networked] public int Step { get; private set; }
+
+    /// <summary>마지막으로 틀린 시각. 0이면 없음</summary>
+    [Networked] private int WrongTick { get; set; }
 
     /// <summary>스위치를 마지막으로 누른 시각. 0이면 아직</summary>
     [Networked] private int SwitchTick2D { get; set; }
@@ -79,15 +85,18 @@ public class EscapePuzzle : CoopPuzzle
     /// <summary>문 열림 여부. door는 0부터</summary>
     public bool IsDoorOpen(int door) => Step > door;
 
+    /// <summary>오답 표시 여부. 지금 푸는 문만, 틀린 뒤 잠깐</summary>
+    public bool IsWrong(int door) => door == Step && IsRecent(WrongTick, wrongShowSeconds);
+
     /// <summary>스위치 표시 여부. 문이 전부 열린 뒤</summary>
     public bool SwitchesVisible => Step >= StepCount;
 
     /// <summary>스위치 켜짐 여부. 누른 뒤 잠깐, 성공 후 계속</summary>
     public bool IsSwitchOn(PuzzleDimension side)
-        => SwitchDone || IsRecent(side == PuzzleDimension.TwoD ? SwitchTick2D : SwitchTick3D);
+        => SwitchDone || IsRecent(side == PuzzleDimension.TwoD ? SwitchTick2D : SwitchTick3D, switchWindowSeconds);
 
-    private bool IsRecent(int tick)
-        => tick != 0 && SecondsSince(tick) <= switchWindowSeconds;
+    private bool IsRecent(int tick, float seconds)
+        => tick != 0 && SecondsSince(tick) <= seconds;
 
     #endregion
 
@@ -97,7 +106,12 @@ public class EscapePuzzle : CoopPuzzle
     public bool Submit(string text)
     {
         if (SwitchesVisible || string.IsNullOrWhiteSpace(text)) return false;
-        if (text.Trim().ToUpperInvariant() != AnswerOf(Step)) return false;
+
+        if (text.Trim().ToUpperInvariant() != AnswerOf(Step))
+        {
+            RpcReportWrong(Step);
+            return false;
+        }
 
         RpcSolveStep(Step);
         return true;
@@ -121,6 +135,15 @@ public class EscapePuzzle : CoopPuzzle
         if (seenStep != Step) return;
 
         Step++;
+        WrongTick = 0;
+    }
+
+    [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
+    private void RpcReportWrong(int seenStep)
+    {
+        if (seenStep != Step) return;
+
+        WrongTick = Runner.Tick;
     }
 
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
@@ -131,7 +154,7 @@ public class EscapePuzzle : CoopPuzzle
         if (side == PuzzleDimension.TwoD) SwitchTick2D = Runner.Tick;
         else SwitchTick3D = Runner.Tick;
 
-        if (IsRecent(SwitchTick2D) && IsRecent(SwitchTick3D)) SwitchDone = true;
+        if (IsSwitchOn(PuzzleDimension.TwoD) && IsSwitchOn(PuzzleDimension.ThreeD)) SwitchDone = true;
     }
 
     /// <summary>디버그 전용 초기화. 스폰하지 않은 쪽도 쓰도록 RPC</summary>
@@ -139,6 +162,7 @@ public class EscapePuzzle : CoopPuzzle
     private void RpcDebugReset()
     {
         Step = 0;
+        WrongTick = 0;
         SwitchTick2D = 0;
         SwitchTick3D = 0;
         SwitchDone = false;
@@ -150,6 +174,9 @@ public class EscapePuzzle : CoopPuzzle
 
     [ContextMenu("디버그: 현재 단계 정답")]
     private void DebugSubmitAnswer() => Submit(AnswerOf(Step));
+
+    [ContextMenu("디버그: 오답")]
+    private void DebugSubmitWrong() => Submit("WRONG");
 
     [ContextMenu("디버그: 2D 스위치")]
     private void DebugPressSwitch2D() => PressSwitch(PuzzleDimension.TwoD);
