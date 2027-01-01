@@ -100,7 +100,7 @@ public class MirrorCompletionPresenter : MonoBehaviour
         if (GameSession.Instance == null || RoomService.Instance == null) return;
 
         // 전환 요청
-        GameSession.Instance.RpcRequestStageChange(RoomService.Instance.IsHost);
+        GameSession.Instance.RpcRequestCutscene(RoomService.Instance.IsHost);
     }
 
     /// 내가 요청한 뒤 상대를 기다리는 동안 안내 UI.
@@ -111,8 +111,8 @@ public class MirrorCompletionPresenter : MonoBehaviour
         GameSession session = GameSession.Instance;
         bool waiting = session != null
                        && RoomService.Instance != null
-                       && session.HasRequestedStageChange(RoomService.Instance.IsHost)
-                       && !session.BothStageReady;
+                       && session.HasRequestedCutscene(RoomService.Instance.IsHost)
+                       && !session.BothCutsceneRequested;
 
         if (waiting == peerWaitShown) return;
         peerWaitShown = waiting;

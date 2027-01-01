@@ -10,6 +10,17 @@ public enum RoomPhase
     Playing = 3,      // 게임플레이 씬 로드됨
 }
 
+/// <summary>게임 진행 구간. 순서대로 진행, 구간마다 씬 교체</summary>
+public enum GameStage
+{
+    None    = 0,   // 시작 전
+    Stage1  = 1,
+    Escape1 = 2,   // 탈출 실패 방
+    Stage2  = 3,   // 2D/3D 역할 교체
+    Escape2 = 4,   // 타임어택 탈출 방
+    Ending  = 5,
+}
+
 /// <summary>인트로 진행 단계. 시계로만 판정.</summary>
 public enum IntroPhase
 {
@@ -48,10 +59,10 @@ public class GameSession : NetworkBehaviour
 
     // 인트로 길이. 실제 연출 소요와 무관한 고정 예산
     public const float Stage1IntroSeconds = 40f;
-    public const float Stage2IntroSeconds = 12f;
+    public const float BlinkIntroSeconds = 7f;   // 나레이션 없이 눈뜨기만
 
-    /// 이번 스테이지의 인트로 예산
-    public float IntroSeconds => Stage >= 2 ? Stage2IntroSeconds : Stage1IntroSeconds;
+    /// 이번 구간의 인트로 예산. 나레이션은 Stage1만
+    public float IntroSeconds => Stage <= GameStage.Stage1 ? Stage1IntroSeconds : BlinkIntroSeconds;
 
     /// 로딩 완료 후 흐른 시간. 인트로 포함
     public float SinceStartSeconds // Timer가 부를 때마다 로컬마다 지난 시간 계산해서 보내줌
@@ -103,14 +114,14 @@ public class GameSession : NetworkBehaviour
     /// 양쪽 클리어 시각. 0이면 아직. 이 값이 잡히면 타이머가 여기서 멈춤
     [Networked] public int ClearedTick { get; set; }
     
-    // 스테이지 관리 - 스테이지 이동
-    [Networked] public int Stage { get; set; }
-    [Networked] public bool P1StageReady { get; set; }
-    [Networked] public bool P2StageReady { get; set; }
-    [Networked] public bool P1StageDone { get; set; }
-    [Networked] public bool P2StageDone { get; set; }
-    public bool BothStageReady => P1StageReady && P2StageReady;
-    public bool HasRequestedStageChange(bool isHost) => isHost ? P1StageReady : P2StageReady;
+    // 스테이지 관리 - 전환 컷씬. Requested = 시작 요청, Finished = 암전까지 끝남
+    [Networked] public GameStage Stage { get; set; }
+    [Networked] public bool P1CutsceneRequested { get; set; }
+    [Networked] public bool P2CutsceneRequested { get; set; }
+    [Networked] public bool P1CutsceneFinished { get; set; }
+    [Networked] public bool P2CutsceneFinished { get; set; }
+    public bool BothCutsceneRequested => P1CutsceneRequested && P2CutsceneRequested;
+    public bool HasRequestedCutscene(bool isHost) => isHost ? P1CutsceneRequested : P2CutsceneRequested;
 
     // 스테이지 관리 - 종료 후 로비 복귀
     [Networked] public bool P1ReturnLobby { get; set; }
@@ -205,7 +216,7 @@ public class GameSession : NetworkBehaviour
     {
         if (!Object.HasStateAuthority) return;
         ResetStageState();
-        Stage = 1;
+        Stage = GameStage.Stage1;
         Mode  = mode;
         Phase = RoomPhase.Playing;
     }
@@ -288,10 +299,10 @@ public class GameSession : NetworkBehaviour
         BasementPuzzleMask = 0;
         P1Cleared = false;
         P2Cleared = false;
-        P1StageReady = false;
-        P2StageReady = false;
-        P1StageDone = false;
-        P2StageDone = false;
+        P1CutsceneRequested = false;
+        P2CutsceneRequested = false;
+        P1CutsceneFinished = false;
+        P2CutsceneFinished = false;
         P1ReturnLobby = false;
         P2ReturnLobby = false;
         ClearedTick = 0;
@@ -331,24 +342,24 @@ public class GameSession : NetworkBehaviour
         if (BothCleared && ClearedTick == 0) ClearedTick = Runner.Tick;
     }
 
-    // 스테이지 전환 연출 요청 RPC
+    // 전환 컷씬 시작 요청 RPC
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RpcRequestStageChange(bool isHost)
+    public void RpcRequestCutscene(bool isHost)
     {
         if(!BothCleared) return;
-        if(isHost) P1StageReady = true;
-        else P2StageReady = true;
+        if(isHost) P1CutsceneRequested = true;
+        else P2CutsceneRequested = true;
     }
 
-    // 스테이지 전환 연출 완료 보고 RPC
+    // 전환 컷씬 종료 보고 RPC
     [Rpc(RpcSources.All, RpcTargets.StateAuthority)]
-    public void RpcReportStageDone(bool isHost)
+    public void RpcReportCutsceneFinished(bool isHost)
     {
-        if(!BothStageReady) return;
-        if(isHost) P1StageDone = true;
-        else P2StageDone = true;
+        if(!BothCutsceneRequested) return;
+        if(isHost) P1CutsceneFinished = true;
+        else P2CutsceneFinished = true;
 
-        if(P1StageDone && P2StageDone) AdvanceStage();
+        if(P1CutsceneFinished && P2CutsceneFinished) AdvanceStage();
     }
 
     private void AdvanceStage()
