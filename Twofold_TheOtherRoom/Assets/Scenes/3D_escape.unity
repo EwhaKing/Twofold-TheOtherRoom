@@ -5263,7 +5263,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1489123420
 Transform:
   m_ObjectHideFlags: 0
@@ -7890,6 +7890,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 205411841457277008, guid: abb6a9378abb1e34fa4fcaf43f14968c, type: 3}
+      propertyPath: reticle
+      value: 
+      objectReference: {fileID: 520396191}
     - target: {fileID: 723135557346272720, guid: abb6a9378abb1e34fa4fcaf43f14968c, type: 3}
       propertyPath: m_ClearFlags
       value: 2
@@ -14101,21 +14105,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8849436017647637918}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &5855923998441598925
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8849436017647637918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b6f48ff172cdc2947ae494d69c1b2c96, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FloorPanelPuzzleResetButton
-  controller: {fileID: 0}
-  pressDepth: 0.06
-  pressDuration: 0.1
 --- !u!1 &5921251396325224701
 GameObject:
   m_ObjectHideFlags: 0
@@ -14263,7 +14252,7 @@ GameObject:
   - component: {fileID: 5691907586983694054}
   - component: {fileID: 4640581137892938020}
   - component: {fileID: 5086666306071460941}
-  - component: {fileID: 5855923998441598925}
+  - component: {fileID: 8849436017647637919}
   m_Layer: 3
   m_Name: Press
   m_TagString: Untagged
@@ -14271,6 +14260,22 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &8849436017647637919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8849436017647637918}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e055743ced0f83646b4cdb826226dba9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Escape3DSwitch
+  pressDepth: 0.06
+  pressDuration: 0.1
+  buttonRenderer: {fileID: 0}
+  onEmission: {r: 85.44502, g: 0, b: 0, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
